@@ -8,6 +8,14 @@ type BookingInput = {
   bookings: readonly Booking[];
 };
 
+export type AvailabilityReason =
+  | "invalid_time"
+  | "past_time"
+  | "too_long"
+  | "room_blocked"
+  | "overlap"
+  | "available";
+
 type BookingIssue =
   | { kind: "interval" | "past" | "duration" | "blocked" }
   | { kind: "overlap"; conflict: Booking };
@@ -34,6 +42,23 @@ export function getBookingIssue({
   return null;
 }
 
+export function availabilityReason(input: BookingInput): AvailabilityReason {
+  const issue = getBookingIssue(input);
+  if (issue === null) return "available";
+  switch (issue.kind) {
+    case "interval":
+      return "invalid_time";
+    case "past":
+      return "past_time";
+    case "duration":
+      return "too_long";
+    case "blocked":
+      return "room_blocked";
+    case "overlap":
+      return "overlap";
+  }
+}
+
 export function canBook({ start, end, now, blocked, bookings }: {
   start: number;
   end: number;
@@ -41,5 +66,5 @@ export function canBook({ start, end, now, blocked, bookings }: {
   blocked: boolean;
   bookings: readonly Booking[];
 }): boolean {
-  return getBookingIssue({ start, end, now, blocked, bookings }) === null;
+  return availabilityReason({ start, end, now, blocked, bookings }) === "available";
 }

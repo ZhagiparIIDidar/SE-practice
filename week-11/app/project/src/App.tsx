@@ -1,13 +1,27 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { CheckResult, Room } from "./types";
 import { SAMPLE_ROOMS } from "./data/rooms";
 import { checkAvailability } from "./lib/checkAvailability";
-import { canBook } from "./booking";
+import { availabilityReason, canBook, type AvailabilityReason } from "./booking";
+import {
+  explainAvailability,
+  mockAdapter,
+  type ExplainAdapter,
+  type ExplainResult,
+} from "./explain";
 import { fmtTime, nowHHMM, parseTime } from "./lib/time";
 import { RoomSelector } from "./components/RoomSelector";
 import { BookingForm } from "./components/BookingForm";
 import { RoomTimeline } from "./components/RoomTimeline";
 import { DecisionPanel } from "./components/DecisionPanel";
+
+interface CheckedContext {
+  roomLabel: string;
+  start: string;
+  end: string;
+  isAvailable: boolean;
+  reasonCode: AvailabilityReason;
+}
 
 function App() {
   const [selectedId, setSelectedId] = useState(SAMPLE_ROOMS[0].id);
@@ -16,6 +30,11 @@ function App() {
   const [endTime, setEndTime] = useState("11:00");
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
+  const [checkedContext, setCheckedContext] = useState<CheckedContext | null>(null);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [explaining, setExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<ExplainResult | null>(null);
+  const explainSeqRef = useRef(0);
 
   const room: Room =
     SAMPLE_ROOMS.find((r) => r.id === selectedId) ?? SAMPLE_ROOMS[0];
@@ -28,21 +47,28 @@ function App() {
   }, [startTime, endTime]);
 
   const clearResult = () => {
+    explainSeqRef.current += 1;
     setResult(null);
     setSubmitted(false);
+    setCheckedContext(null);
+    setExplanation(null);
+    setExplaining(false);
   };
 
   const handleSubmit = () => {
+    explainSeqRef.current += 1;
     const current = parseTime(currentTime);
     const start = parseTime(startTime);
     const end = parseTime(endTime);
-    const isAvailable = canBook({
+    const bookingInput = {
       start,
       end,
       now: current,
       blocked: room.blocked,
       bookings: room.bookings,
-    });
+    };
+    const isAvailable = canBook(bookingInput);
+    const reasonCode = availabilityReason(bookingInput);
     const res = checkAvailability({
       room,
       currentTimeMin: current,
@@ -56,7 +82,43 @@ function App() {
         ? "available"
         : res.decision === "invalid" ? "invalid" : "unavailable",
     });
+    setCheckedContext({
+      roomLabel: room.name,
+      start: startTime,
+      end: endTime,
+      isAvailable,
+      reasonCode,
+    });
+    setExplanation(null);
+    setExplaining(false);
     setSubmitted(true);
+  };
+
+  const handleExplain = async () => {
+    if (!checkedContext || explaining) return;
+    const requestId = ++explainSeqRef.current;
+    setExplaining(true);
+
+    const adapter: ExplainAdapter = simulateFailure
+      ? async () => {
+          throw new Error("Simulated explanation API failure");
+        }
+      : mockAdapter;
+
+    try {
+      const nextExplanation = await explainAvailability(checkedContext, adapter);
+      if (explainSeqRef.current === requestId) {
+        setExplanation(nextExplanation);
+      }
+    } catch {
+      if (explainSeqRef.current === requestId) {
+        setExplanation(null);
+      }
+    } finally {
+      if (explainSeqRef.current === requestId) {
+        setExplaining(false);
+      }
+    }
   };
 
   const handleReset = () => {
@@ -137,7 +199,16 @@ function App() {
             />
           </div>
 
-          <DecisionPanel result={result} submitted={submitted} />
+          <DecisionPanel
+            result={result}
+            submitted={submitted}
+            canExplain={Boolean(checkedContext)}
+            explaining={explaining}
+            simulateFailure={simulateFailure}
+            explanation={explanation}
+            onSimulateFailureChange={setSimulateFailure}
+            onExplain={handleExplain}
+          />
 
           {room.bookings.length > 0 && (
             <ul className="booking-list">
