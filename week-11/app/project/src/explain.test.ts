@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test, vi } from "vitest";
 import { availabilityReason, canBook, type AvailabilityReason } from "./booking";
 import {
   buildFallbackExplanation,
   explainAvailability,
   isValidExplanation,
   mockAdapter,
+  SYSTEM_INSTRUCTION,
   type ExplainInput,
 } from "./explain";
 
@@ -288,5 +289,195 @@ describe("explainAvailability — mock adapter, fallback, and output guardrails"
 
     const empty = await explainAvailability(input, async () => "   ");
     expect(empty.usedFallback).toBe(true);
+  });
+});
+
+describe("E1–E9: deck acceptance test matrix", () => {
+  const matrixBookings = [{ start: 600, end: 660 }]; // 10:00–11:00
+
+  test("E1 F1: available (11:00–12:00, now 09:00, booking 10:00–11:00) returns available and explanation says available", async () => {
+    const req = { start: 660, end: 720, now: 540, blocked: false, bookings: matrixBookings };
+    const reasonCode = availabilityReason(req);
+    const isAvailable = canBook(req);
+
+    expect(reasonCode).toBe("available");
+    expect(isAvailable).toBe(true);
+
+    const res = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "11:00", end: "12:00", isAvailable, reasonCode },
+      mockAdapter,
+    );
+    expect(res.usedFallback).toBe(false);
+    expect(res.explanation.toLowerCase()).toContain("available");
+    expect(SYSTEM_INSTRUCTION.length).toBeGreaterThan(0);
+  });
+
+  test("E2 F2: overlap (10:30–11:30) returns overlap and explanation says unavailable and mentions overlap", async () => {
+    const req = { start: 630, end: 690, now: 540, blocked: false, bookings: matrixBookings };
+    const reasonCode = availabilityReason(req);
+    const isAvailable = canBook(req);
+
+    expect(reasonCode).toBe("overlap");
+    expect(isAvailable).toBe(false);
+
+    const res = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "10:30", end: "11:30", isAvailable, reasonCode },
+      mockAdapter,
+    );
+    expect(res.explanation.toLowerCase()).toContain("unavailable");
+    expect(res.explanation.toLowerCase()).toContain("overlap");
+  });
+
+  test("E3 F1: blocked room returns room_blocked and explanation says unavailable", async () => {
+    const req = { start: 660, end: 720, now: 540, blocked: true, bookings: [] };
+    const reasonCode = availabilityReason(req);
+    const isAvailable = canBook(req);
+
+    expect(reasonCode).toBe("room_blocked");
+    expect(isAvailable).toBe(false);
+
+    const res = await explainAvailability(
+      { roomLabel: "Thermodynamics Lab", start: "11:00", end: "12:00", isAvailable, reasonCode },
+      mockAdapter,
+    );
+    expect(res.explanation.toLowerCase()).toContain("unavailable");
+    expect(res.explanation.toLowerCase()).toContain("blocked");
+  });
+
+  test("E4 F3: invalid time (12:30–12:00) returns invalid_time", async () => {
+    const req = { start: 750, end: 720, now: 540, blocked: false, bookings: [] };
+    const reasonCode = availabilityReason(req);
+    const isAvailable = canBook(req);
+
+    expect(reasonCode).toBe("invalid_time");
+    expect(isAvailable).toBe(false);
+
+    const res = await explainAvailability(
+      { roomLabel: "Seminar Room 204", start: "12:30", end: "12:00", isAvailable, reasonCode },
+      mockAdapter,
+    );
+    expect(res.explanation.toLowerCase()).toContain("invalid");
+  });
+
+  test("E5 F1: past time (08:00–08:30 at 09:00) returns past_time", async () => {
+    const req = { start: 480, end: 510, now: 540, blocked: false, bookings: [] };
+    const reasonCode = availabilityReason(req);
+    const isAvailable = canBook(req);
+
+    expect(reasonCode).toBe("past_time");
+    expect(isAvailable).toBe(false);
+
+    const res = await explainAvailability(
+      { roomLabel: "Seminar Room 204", start: "08:00", end: "08:30", isAvailable, reasonCode },
+      mockAdapter,
+    );
+    expect(res.explanation.toLowerCase()).toContain("past");
+  });
+
+  test("E6 F3: empty input (blank room label) is rejected before the adapter is called", async () => {
+    const spyAdapter = vi.fn(mockAdapter);
+    await expect(
+      explainAvailability(
+        { roomLabel: "   ", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+        spyAdapter,
+      ),
+    ).rejects.toThrow();
+    expect(spyAdapter).not.toHaveBeenCalled();
+  });
+
+  test("E7 F3: long input (a 500-character room label) is rejected before the adapter is called", async () => {
+    const spyAdapter = vi.fn(mockAdapter);
+    await expect(
+      explainAvailability(
+        { roomLabel: "X".repeat(500), start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+        spyAdapter,
+      ),
+    ).rejects.toThrow();
+    expect(spyAdapter).not.toHaveBeenCalled();
+  });
+
+  test("E8 F4: timeout (an adapter that never answers) returns the fallback within the timeout", async () => {
+    const hangingAdapter = () => new Promise<string>(() => {});
+    const startMs = Date.now();
+    const res = await explainAvailability(
+      { roomLabel: "Quiet Study Room B", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+      hangingAdapter,
+      25,
+    );
+    const elapsedMs = Date.now() - startMs;
+
+    expect(res.usedFallback).toBe(true);
+    expect(res.source).toBe("fallback");
+    expect(elapsedMs).toBeLessThan(200);
+    expect(res.explanation.toLowerCase()).toContain("available");
+  });
+
+  test("E9 F4: simulated API failure (an adapter that throws) returns the fallback", async () => {
+    const throwingAdapter = async () => {
+      throw new Error("Simulated API failure");
+    };
+    const res = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "10:30", end: "11:30", isAvailable: false, reasonCode: "overlap" },
+      throwingAdapter,
+    );
+    expect(res.usedFallback).toBe(true);
+    expect(res.source).toBe("fallback");
+    expect(res.explanation.toLowerCase()).toContain("overlap");
+  });
+});
+
+describe("V1–V2: review regression tests", () => {
+  test("V1 F2: rejects wrong reasonCode explanations, can-book contradictions, and dotted/worded invented times", async () => {
+    const overlapInput: ExplainInput = {
+      roomLabel: "Engineering Hall A",
+      start: "10:30",
+      end: "11:30",
+      isAvailable: false,
+      reasonCode: "overlap",
+    };
+
+    const wrongReason = await explainAvailability(
+      overlapInput,
+      async () => "Engineering Hall A is unavailable from 10:30 to 11:30 because the room is blocked.",
+    );
+    expect(wrongReason.usedFallback).toBe(true);
+
+    const canBookContradiction = await explainAvailability(
+      overlapInput,
+      async () => "Engineering Hall A is blocked from 10:30 to 11:30, but you can book it.",
+    );
+    expect(canBookContradiction.usedFallback).toBe(true);
+
+    const dottedTime = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+      async () => "Engineering Hall A is available at 10 a.m. for your session.",
+    );
+    expect(dottedTime.usedFallback).toBe(true);
+
+    const notBookableContradiction = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+      async () => "Engineering Hall A is available from 11:00 to 12:00, not bookable.",
+    );
+    expect(notBookableContradiction.usedFallback).toBe(true);
+  });
+
+  test("V2 F2: accepts valid explanations with roomLabel punctuation/cue words and negated negative cues", async () => {
+    const dottedRoom = await explainAvailability(
+      { roomLabel: "Room 2.1", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+      mockAdapter,
+    );
+    expect(dottedRoom.usedFallback).toBe(false);
+
+    const cueWordRoom = await explainAvailability(
+      { roomLabel: "Free Study Hall", start: "10:30", end: "11:30", isAvailable: false, reasonCode: "overlap" },
+      mockAdapter,
+    );
+    expect(cueWordRoom.usedFallback).toBe(false);
+
+    const negatedCue = await explainAvailability(
+      { roomLabel: "Engineering Hall A", start: "11:00", end: "12:00", isAvailable: true, reasonCode: "available" },
+      async () => "Engineering Hall A is available from 11:00 to 12:00 with no overlap.",
+    );
+    expect(negatedCue.usedFallback).toBe(false);
   });
 });

@@ -22,6 +22,13 @@ export type ExplainAdapter = (
 export const DEFAULT_TIMEOUT_MS = 2500;
 export const MAX_EXPLANATION_LENGTH = 280;
 
+export const SYSTEM_INSTRUCTION = `You explain Smart Campus room availability decisions to students. Follow every rule strictly:
+1. Output at most two sentences and at most 280 characters.
+2. Base your explanation strictly on roomLabel, start, end, isAvailable, and reasonCode.
+3. Never invent booking details, existing schedules, people, or times not present in the input.
+4. Never contradict isAvailable or override reasonCode.
+5. Use clear, student-friendly language.`;
+
 const VALID_REASON_CODES = new Set<AvailabilityReason>([
   "invalid_time",
   "past_time",
@@ -110,9 +117,46 @@ function normalizeModelText(raw: unknown): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
+const REASON_CUE_RULES: Record<
+  Exclude<AvailabilityReason, "available">,
+  { required: RegExp; forbidden: RegExp }
+> = {
+  invalid_time: {
+    required: /\b(invalid|interval|start time|before the end)\b/,
+    forbidden: /\b(blocked|overlap|overlaps|overlapping|120[- ]?min(?:ute|utes)?|too long|exceed|exceeds|in the past)\b/,
+  },
+  past_time: {
+    required: /\b(past|earlier)\b/,
+    forbidden: /\b(invalid|blocked|overlap|overlaps|overlapping|120[- ]?min(?:ute|utes)?|too long|exceed|exceeds)\b/,
+  },
+  too_long: {
+    required: /\b(120[- ]?min(?:ute|utes)?|duration|too long|exceed|exceeds|shorter)\b/,
+    forbidden: /\b(invalid|blocked|overlap|overlaps|overlapping|in the past)\b/,
+  },
+  room_blocked: {
+    required: /\bblocked\b/,
+    forbidden: /\b(invalid|overlap|overlaps|overlapping|120[- ]?min(?:ute|utes)?|too long|exceed|exceeds|in the past)\b/,
+  },
+  overlap: {
+    required: /\b(overlap|overlaps|overlapping|conflict|conflicts)\b/,
+    forbidden: /\b(invalid|blocked|120[- ]?min(?:ute|utes)?|too long|exceed|exceeds|in the past)\b/,
+  },
+};
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function maskRoomLabel(text: string, roomLabel: string): string {
+  const safeLabel = normalizeModelText(roomLabel);
+  if (!safeLabel) return text;
+  const pattern = new RegExp(escapeRegExp(safeLabel), "gi");
+  return text.replace(pattern, "ROOM");
+}
+
 /**
  * Validates untrusted adapter output against length, sentence count,
- * decision agreement, and unrequested time mentions.
+ * decision agreement, reasonCode alignment, and unrequested time mentions.
  */
 export function isValidExplanation(text: string, input: ExplainInput): boolean {
   const trimmed = text.trim();
@@ -120,7 +164,9 @@ export function isValidExplanation(text: string, input: ExplainInput): boolean {
     return false;
   }
 
-  const sentences = trimmed
+  const sanitizedForChecks = maskRoomLabel(trimmed, input.roomLabel);
+
+  const sentences = sanitizedForChecks
     .split(/[.!?]+/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -129,29 +175,43 @@ export function isValidExplanation(text: string, input: ExplainInput): boolean {
   }
 
   // Reject any time expression not present in the request (start / end).
-  const timeMentions = trimmed.match(/\b\d{1,2}:\d{2}\b/g) ?? [];
+  const timeMentions = sanitizedForChecks.match(/\b\d{1,2}:\d{2}\b/g) ?? [];
   for (const mention of timeMentions) {
     if (mention !== input.start && mention !== input.end) {
       return false;
     }
   }
-  if (/\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/i.test(trimmed)) {
+  if (
+    /\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.|am|pm)\b/i.test(sanitizedForChecks) ||
+    /\b(?:noon|midnight|o'clock)\b/i.test(sanitizedForChecks)
+  ) {
     return false;
   }
 
-  const lower = trimmed.toLowerCase();
+  const lower = sanitizedForChecks.toLowerCase();
   const negativeCue =
-    /\b(unavailable|not available|not free|cannot|can't|blocked|overlap|overlaps|overlapping|conflict|conflicts|invalid|past|too long|exceeds|rejected)\b/;
+    /\b(unavailable|not available|isn't available|not free|isn't free|not bookable|isn't bookable|cannot|can't|closed|blocked|overlap|overlaps|overlapping|conflict|conflicts|invalid|past|too long|exceeds|rejected)\b/;
 
   if (input.isAvailable) {
     if (!/\b(available|free)\b/.test(lower)) return false;
-    if (negativeCue.test(lower)) return false;
+    const withoutNegatedBlockers = lower.replace(
+      /\b(?:no|not|without)\s+(?:invalid|past|too long|blocked|overlaps?|conflicts?)\b/g,
+      "",
+    );
+    if (negativeCue.test(withoutNegatedBlockers)) return false;
   } else {
-    const withoutNegated = lower.replace(/\bnot\s+(available|free|bookable)\b/g, "");
-    if (/\b(available|free|bookable|can be booked)\b/.test(withoutNegated)) {
+    const withoutNegated = lower.replace(/\b(?:not|never)\s+(available|free|bookable)\b/g, "");
+    if (/\b(available|free|bookable|can be booked|can book|open for booking)\b/.test(withoutNegated)) {
       return false;
     }
     if (!negativeCue.test(lower)) return false;
+
+    if (input.reasonCode !== "available") {
+      const rule = REASON_CUE_RULES[input.reasonCode];
+      if (!rule.required.test(lower) || rule.forbidden.test(lower)) {
+        return false;
+      }
+    }
   }
 
   return true;
@@ -190,7 +250,7 @@ export async function mockAdapter(
     case "invalid_time":
       return `${roomLabel} is unavailable for ${start} to ${end} because the interval is invalid. Make sure the start time is before the end time.`;
     case "past_time":
-      return `${roomLabel} is unavailable for ${start} to ${end} because the start time is not in the future. Pick a time later than the current time.`;
+      return `${roomLabel} is unavailable for ${start} to ${end} because the start time is in the past. Pick a time later than the current time.`;
     case "too_long":
       return `${roomLabel} is unavailable from ${start} to ${end} because requests cannot exceed 120 minutes. Try a shorter booking window.`;
     case "room_blocked":
