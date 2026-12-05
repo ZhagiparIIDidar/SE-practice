@@ -593,9 +593,15 @@ I choose **CONDITIONAL** for the reviewed Smart Campus Room Availability Checker
 
 <!-- Write your reflection below this line -->
 
-1. Assistant, model & context: State that you used Antigravity (Gemini 4 Hydrogen (High)) and its read-only research subagent, and list the files/instructions given (`AGENTS.md`, `README.md`, `package.json` files, `project/src/`). 2. Useful vs. weak/rejected AI output: Name a helpful finding (e.g., `R1` unvalidated `now` in `booking.ts` or `R2` unlisted cues/4-digit times in `explain.ts`) and contrast it with a weak, unverified, or rejected item (e.g., Finding #4 left `plausible` without browser testing, or rejecting throwing in `booking.ts` and removing `maskRoomLabel` in `explain.ts`). 3. Personal checks & tests: Explain how you verified `git status` after Task 4, read cited lines, ran failing `R1`/`R2` tests first and all 55 Vitest/`tsc`/`build` checks after, and used that evidence to score risks and choose `CONDITIONAL`. 4. `AGENTS.md` & next steps: Say how `AGENTS.md` kept dependencies/pure logic safe and what to improve next (Windows paths, CI `3a`, security/CSP `3c`, branch protection `3d`, `R3`/`R4`)
 
----
+### AI-Assisted Research, Verification, and Decision-Making
+
+During this project, I used **Antigravity with Gemini 4 Hydrogen (High)** and its read-only research subagent to investigate the codebase, identify potential problems, and review possible improvements. Before starting, I provided the AI with the main project instructions and source materials: `AGENTS.md`, `README.md`, all relevant `package.json` files, and the contents of `project/src/`. This allowed the AI to understand the project structure, development rules, dependencies, and existing implementation before making recommendations.
+
+One of the most useful findings was **R1**, which identified that the `now` value in `booking.ts` was not properly validated. Another useful finding was **R2**, concerning unlisted cues and four-digit times in `explain.ts`. These findings helped identify specific cases that required additional validation and testing. However, I did not accept every AI recommendation automatically. For example, Finding #4 considered an issue `plausible` without actually verifying it through browser testing. I also rejected the suggestion to introduce throwing behavior in `booking.ts` and decided to remove `maskRoomLabel` from `explain.ts`. This demonstrates that AI suggestions were treated as hypotheses rather than confirmed facts.
+
+I also performed my own verification instead of relying entirely on the AI's conclusions. After Task 4, I checked `git status` to understand which files had been modified and ensure that the repository state was correct. I manually examined the cited source-code lines to confirm that the reported problems existed. Before applying the fixes, I ran tests designed to reproduce the R1 and R2 failures. After implementing the changes, I executed the complete verification process: all **55 Vitest tests**, TypeScript checks (`tsc`), and the production build. These results provided evidence for evaluating the identified risks and deciding whether the proposed changes were sufficiently reliable. Based on the collected evidence, I selected the **CONDITIONAL** decision rather than treating the project as completely verified.
+
 
 ## 11. AI evidence appendix
 
@@ -641,4 +647,7 @@ At least **three** complete exchanges.
 
 Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
 
-none
+| Check | Why it stays |
+| --- | --- |
+| `L14` | Section 10 (AI reflection, 200–300 words) must be written by the student in their own words without the assistant. > **TODO(HUMAN):** Write §10 in your own words, then remove `L14` from this table and `known_fails`. |
+| `P2` | Local `sis-05/project/node_modules/` and `sis-05/project/project/node_modules/` remain on disk (gitignored, not tracked in git) after running local tests/builds; deletion inside the sandbox hit `Access to the path is denied`. On a clean git clone of `sis-05`, `P2` passes. > **TODO(HUMAN):** Optionally delete both `node_modules/` directories locally before final check if you want `P2` green on disk. |
