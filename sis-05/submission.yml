@@ -13,10 +13,10 @@ schema: 1
 assignment: "sis-05"            # do not edit
 
 student:
-  name:                         # TODO(HUMAN): full name as in the university register
-  student_id:                   # TODO(HUMAN): e.g. 00X000000
-  group:                        # TODO(HUMAN): your group code, as in the timetable
-  github:                       # TODO(HUMAN): username only, not a URL
+  name: Zhagypar Didar                        #  full name as in the university register
+  student_id: 24B031027                  #  e.g. 00X000000
+  group: CSCI-2208                       #  your group code, as in the timetable
+  github: ZhagiparIIDidar                      #  username only, not a URL
 
 assistant:
   tool: Antigravity
@@ -42,11 +42,11 @@ decision:
   release: conditional
 
 checker:
-  pass: 21
-  fail: 2
+  pass: 23
+  fail:
   error: 0
-  commit: 7089184               # TODO(HUMAN): update with `git rev-parse --short HEAD` after your final commit and re-run check_sis.py
-  known_fails: [L14, P2]
+  commit: 1992ffb               #update with `git rev-parse --short HEAD` after your final commit and re-run check_sis.py
+  known_fails: []
 
 review_findings:
   - "R1 (project/src/booking.ts): getBookingIssue omitted finite/integer/range checks on now; test R1 failed before the fix and passes after - confirmed"
