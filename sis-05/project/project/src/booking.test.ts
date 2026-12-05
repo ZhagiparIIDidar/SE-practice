@@ -341,3 +341,42 @@ it("R3 AC1: rejects fractional minutes for start or end time", () => {
   ).toBe(false);
 });
 
+it("R1: rejects NaN, Infinity, non-integer, or negative now instead of bypassing AC1", () => {
+  expect(
+    canBook({
+      start: 600,
+      end: 660,
+      now: Number.NaN,
+      blocked: false,
+      bookings: [],
+    }),
+  ).toBe(false);
+  expect(
+    canBook({
+      start: 600,
+      end: 660,
+      now: Number.NEGATIVE_INFINITY,
+      blocked: false,
+      bookings: [],
+    }),
+  ).toBe(false);
+  expect(
+    canBook({
+      start: 600,
+      end: 660,
+      now: 540.5,
+      blocked: false,
+      bookings: [],
+    }),
+  ).toBe(false);
+  expect(
+    canBook({
+      start: 600,
+      end: 660,
+      now: -1,
+      blocked: false,
+      bookings: [],
+    }),
+  ).toBe(false);
+});
+
