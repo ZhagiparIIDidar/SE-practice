@@ -45,7 +45,7 @@ checker:
   pass: 23
   fail:
   error: 0
-  commit: 1992ffb               #update with `git rev-parse --short HEAD` after your final commit and re-run check_sis.py
+  commit: 544d864               #update with `git rev-parse --short HEAD` after your final commit and re-run check_sis.py
   known_fails: []
 
 review_findings:

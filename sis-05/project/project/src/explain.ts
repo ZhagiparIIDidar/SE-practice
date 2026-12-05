@@ -183,6 +183,7 @@ export function isValidExplanation(text: string, input: ExplainInput): boolean {
   }
   if (
     /\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.|am|pm)\b/i.test(sanitizedForChecks) ||
+    /\b(?:[01]\d|2[0-3])[0-5]\d\b|\b2400\b/.test(sanitizedForChecks) ||
     /\b(?:noon|midnight|o'clock)\b/i.test(sanitizedForChecks)
   ) {
     return false;
@@ -190,7 +191,7 @@ export function isValidExplanation(text: string, input: ExplainInput): boolean {
 
   const lower = sanitizedForChecks.toLowerCase();
   const negativeCue =
-    /\b(unavailable|not available|isn't available|not free|isn't free|not bookable|isn't bookable|cannot|can't|closed|blocked|overlap|overlaps|overlapping|conflict|conflicts|invalid|past|too long|exceeds|rejected)\b/;
+    /\b(unavailable|not available|isn't available|not free|isn't free|not bookable|isn't bookable|cannot|can't|closed|blocked|booked|reserved|occupied|taken|overlap|overlaps|overlapping|conflict|conflicts|invalid|past|too long|exceeds|rejected)\b/;
 
   if (input.isAvailable) {
     if (!/\b(available|free)\b/.test(lower)) return false;

@@ -480,4 +480,32 @@ describe("V1–V2: review regression tests", () => {
     );
     expect(negatedCue.usedFallback).toBe(false);
   });
+
+  test("R2: rejects unlisted contradiction cues (booked/occupied/reserved) and 4-digit uncolonized times", async () => {
+    const availableInput: ExplainInput = {
+      roomLabel: "Engineering Hall A",
+      start: "11:00",
+      end: "12:00",
+      isAvailable: true,
+      reasonCode: "available",
+    };
+
+    const bookedContradiction = await explainAvailability(
+      availableInput,
+      async () => "Engineering Hall A is available from 11:00 to 12:00, already booked.",
+    );
+    expect(bookedContradiction.usedFallback).toBe(true);
+
+    const occupiedContradiction = await explainAvailability(
+      availableInput,
+      async () => "Engineering Hall A is available from 11:00 to 12:00 while occupied.",
+    );
+    expect(occupiedContradiction.usedFallback).toBe(true);
+
+    const fourDigitTime = await explainAvailability(
+      availableInput,
+      async () => "Engineering Hall A is available from 11:00 to 12:00 until 1400.",
+    );
+    expect(fourDigitTime.usedFallback).toBe(true);
+  });
 });
