@@ -14,7 +14,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
-| Baseline commit — Part 1, step 5 | (to be recorded right after `week-12: baseline frozen` commit) |
+| Baseline commit — Part 1, step 5 | `1b57418` |
 | Code-based stack (language, framework, test runner) | TypeScript 5.6.3, React 18.3.1, Vite 5.4.10 (5.4.21 installed), Vitest 3.2.4 |
 | Low-code builder | Appsmith (free Community / Cloud plan) |
 | Assistant (tool) | Antigravity |
@@ -67,31 +67,33 @@ $ npx vitest run
 
 <!-- One story both builds share: As a ..., I want ..., so that ... -->
 
+As a student, I want to check whether Room A-101 is available for a chosen start time and duration against the current time, room status, and existing bookings, so that I receive a clear decision and reason without modifying any existing bookings.
+
 ### 3.2 SC1–SC6, for both builds
 
 How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | `start` and `now` (`HH:MM`) inputs; rule `start <= now` sets `isAvailable: false`, `reasonCode: "past_time"`, message `"Choose a start time later than now."` | `startInput` and `nowInput` (`HH:MM`); JS rule `startMin <= nowMin` sets `isAvailable = false`, `reasonCode = "past_time"`, message `"Choose a start time later than now."` |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | `durationMinutes` input; non-integer, `<= 0`, or `end > 1440` sets `invalid_time` (`"Enter a duration from 1 to 120 minutes."`); `> 120` sets `too_long` (`"A booking can last at most 120 minutes."`) | `durationInput` input; JS checks non-integer, `<= 0`, or `endMin > 1440` -> `invalid_time`, and `> 120` -> `too_long` with the same messages |
+| SC3 | Overlapping bookings are unavailable. | Checks `bookings` (`B1 10:00-11:00`, `B2 14:00-15:00`); `start < b.end && end > b.start` sets `isAvailable: false`, `reasonCode: "overlap"`, message `"Overlaps the booking HH:MM-HH:MM."` | Iterates `bookings` (`B1`, `B2`); `startMin < b.end && endMin > b.start` sets `isAvailable = false`, `reasonCode = "overlap"`, message `"Overlaps the booking HH:MM-HH:MM."` |
+| SC4 | Blocked room is unavailable. | `roomBlocked` toggle (`yes` / `no`); if `yes` (evaluated after SC1/SC2), sets `isAvailable: false`, `reasonCode: "room_blocked"`, message `"Room A-101 is blocked."` | `roomBlockedSwitch` Switch widget; if `true` (evaluated after time/duration rules), sets `isAvailable = false`, `reasonCode = "room_blocked"`, message `"Room A-101 is blocked."` |
+| SC5 | Display a clear decision without changing existing bookings. | `DecisionPanel` renders `isAvailable`, `reasonCode`, and `message`; `bookings` is a read-only constant never mutated on check | Text widgets display `isAvailable`, `reasonCode`, and `message`; `bookings` lives in a read-only JS constant / Table widget with no write action |
+| SC6 | Invalid input receives understandable feedback. | Malformed `start`/`now` or invalid `durationMinutes` is caught safely in validation and returns `isAvailable: false`, `reasonCode: "invalid_time"`, and a plain-text sentence | Regex `HH:MM` and `Number.isInteger` checks guard against malformed or non-numeric input, returning `isAvailable = false`, `reasonCode = "invalid_time"`, and a clear sentence |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | time `HH:MM`, same day (`00:00`–`23:59`) | HTML `<input type="time">` (or `HH:MM` text) in `BookingForm` | Appsmith Input widget `startInput` (`HH:MM` text, default `"11:30"`) |
+| `durationMinutes` | whole number of minutes | Number/text input `durationMinutes` in `BookingForm` | Appsmith Input widget `durationInput` (default `"60"`) |
+| `roomBlocked` | `yes` / `no` | Checkbox / select control `roomBlocked` (default `no` / unchecked) | Appsmith Switch widget `roomBlockedSwitch` (default `false` / `no`) |
+| `now` | time `HH:MM` (`09:00` in tests) | HTML `<input type="time">` `Current time` (default `"09:00"`) | Appsmith Input widget `nowInput` (`HH:MM` text, default `"09:00"`) |
+| `bookings` | fixed list (`B1 10:00-11:00`, `B2 14:00-15:00`), never changed | Read-only `Room A-101` bookings array in `data/rooms.ts` | Read-only `bookings` array in Appsmith JSObject + Table widget |
+| `isAvailable` | `true` / `false` | Boolean rendered in `DecisionPanel` (`true` / `false`) | Appsmith Text widget bound to `AvailabilityJS.result().isAvailable` |
+| `reasonCode` | one of `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available` | Code badge rendered in `DecisionPanel` | Appsmith Text widget bound to `AvailabilityJS.result().reasonCode` |
+| `message` | clear sentence shown to student | Plain-text paragraph rendered in `DecisionPanel` | Appsmith Text widget bound to `AvailabilityJS.result().message` |
 
 ---
 
@@ -218,14 +220,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 
