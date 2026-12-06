@@ -1,3 +1,5 @@
+import type { AvailabilityReason } from "./booking";
+
 export interface Booking {
   start: number; // minutes from midnight, [0, 1440)
   end: number; // minutes from midnight, (0, 1440]
@@ -27,6 +29,16 @@ export interface CheckInput {
 export interface CheckResult {
   decision: Decision;
   reason: string;
+  isAvailable?: boolean;
+  reasonCode?: AvailabilityReason;
   /** Conflict details when unavailable due to overlap (AC4). */
+  conflict?: Booking;
+}
+
+export interface ContractResult {
+  isAvailable: boolean;
+  reasonCode: AvailabilityReason;
+  message: string;
+  decision: Decision;
   conflict?: Booking;
 }

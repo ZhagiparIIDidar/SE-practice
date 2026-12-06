@@ -44,20 +44,31 @@ export function DecisionPanel({
     return (
       <div className="decision-panel empty">
         <p className="decision-placeholder">
-          Choose a room, set a current time and a start–end interval, then select Check availability.
+          Set current time, start time, duration (minutes), and room status, then select Check availability.
         </p>
       </div>
     );
   }
 
   const meta = DECISION_META[result.decision];
+  const isAvailable = result.isAvailable ?? result.decision === "available";
   return (
     <div className={`decision-panel ${meta.className}`} role="status" aria-live="polite">
       <div className="decision-head">
         <span className="decision-icon" aria-hidden="true">{meta.icon}</span>
-        <div>
+        <div className="decision-body">
           <h2 className="decision-title">{meta.title}</h2>
           <p className="decision-reason">{result.reason}</p>
+          <div className="contract-outputs">
+            <span className="contract-pill">
+              <strong>isAvailable:</strong> <code>{String(isAvailable)}</code>
+            </span>
+            {result.reasonCode && (
+              <span className="contract-pill">
+                <strong>reasonCode:</strong> <code>{result.reasonCode}</code>
+              </span>
+            )}
+          </div>
         </div>
       </div>
       <p className="decision-note">

@@ -4,15 +4,15 @@ import type { Room } from "../types";
 export const SAMPLE_ROOMS: Room[] = [
   {
     id: "r-001",
-    name: "Engineering Hall A",
-    building: "Engineering Block",
+    name: "Room A-101",
+    building: "Main Campus",
     floor: 1,
-    capacity: 120,
-    type: "Lecture Hall",
+    capacity: 40,
+    type: "Classroom",
     blocked: false,
     bookings: [
-      { start: 540, end: 600, label: "Calculus I" }, // 09:00–10:00
-      { start: 720, end: 840, label: "Physics 201" }, // 12:00–14:00
+      { start: 600, end: 660, label: "B1" }, // 10:00–11:00
+      { start: 840, end: 900, label: "B2" }, // 14:00–15:00
     ],
   },
   {

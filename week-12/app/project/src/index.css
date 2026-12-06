@@ -207,7 +207,11 @@ body {
   color: var(--text-muted);
 }
 
-.field input[type="time"] {
+.field input[type="time"],
+.field input[type="text"],
+.field input[type="number"] {
+  width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -216,6 +220,26 @@ body {
   color: var(--text);
   background: #fff;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-toggle-row {
+  margin-top: 12px;
+}
+
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
 }
 
 .field input:focus {
@@ -459,6 +483,35 @@ body {
   margin: 0;
   font-size: 0.9rem;
   color: var(--text);
+}
+
+.decision-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.contract-outputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.contract-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-strong);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.contract-pill code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
 }
 
 .decision-note {

@@ -1,10 +1,12 @@
 interface BookingFormProps {
   currentTime: string;
   startTime: string;
-  endTime: string;
+  durationMinutes: string;
+  roomBlocked: boolean;
   onCurrentTime: (v: string) => void;
   onStartTime: (v: string) => void;
-  onEndTime: (v: string) => void;
+  onDurationMinutes: (v: string) => void;
+  onRoomBlocked: (v: boolean) => void;
   onSubmit: () => void;
   onReset: () => void;
 }
@@ -12,10 +14,12 @@ interface BookingFormProps {
 export function BookingForm({
   currentTime,
   startTime,
-  endTime,
+  durationMinutes,
+  roomBlocked,
   onCurrentTime,
   onStartTime,
-  onEndTime,
+  onDurationMinutes,
+  onRoomBlocked,
   onSubmit,
   onReset,
 }: BookingFormProps) {
@@ -29,11 +33,12 @@ export function BookingForm({
     >
       <div className="form-row">
         <label className="field">
-          <span className="field-label">Current time</span>
+          <span className="field-label">Current time (now)</span>
           <input
             type="time"
             value={currentTime}
             onChange={(e) => onCurrentTime(e.target.value)}
+            aria-label="Current time"
             required
           />
         </label>
@@ -43,17 +48,31 @@ export function BookingForm({
             type="time"
             value={startTime}
             onChange={(e) => onStartTime(e.target.value)}
+            aria-label="Start"
             required
           />
         </label>
         <label className="field">
-          <span className="field-label">End</span>
+          <span className="field-label">Duration (minutes)</span>
           <input
-            type="time"
-            value={endTime}
-            onChange={(e) => onEndTime(e.target.value)}
-            required
+            type="text"
+            inputMode="numeric"
+            value={durationMinutes}
+            onChange={(e) => onDurationMinutes(e.target.value)}
+            aria-label="Duration in minutes"
+            placeholder="e.g. 60"
           />
+        </label>
+      </div>
+
+      <div className="form-toggle-row">
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            checked={roomBlocked}
+            onChange={(e) => onRoomBlocked(e.target.checked)}
+          />
+          <span>Room blocked ({roomBlocked ? "yes" : "no"})</span>
         </label>
       </div>
 
@@ -66,8 +85,8 @@ export function BookingForm({
         </button>
       </div>
       <p className="form-hint">
-        Max length 120 min. Intervals use a 24-hour clock (00:00–24:00). Touching
-        endpoints are allowed.
+        Duration: 1 to 120 whole minutes, ending by 24:00. Touching endpoints
+        are allowed.
       </p>
     </form>
   );

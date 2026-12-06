@@ -1,15 +1,16 @@
 import { useMemo, useRef, useState } from "react";
 import type { CheckResult, Room } from "./types";
 import { SAMPLE_ROOMS } from "./data/rooms";
-import { checkAvailability } from "./lib/checkAvailability";
-import { availabilityReason, canBook, type AvailabilityReason } from "./booking";
+import { evaluateContractRequest } from "./lib/checkAvailability";
+import { type AvailabilityReason } from "./booking";
 import {
   explainAvailability,
   mockAdapter,
   type ExplainAdapter,
   type ExplainResult,
 } from "./explain";
-import { fmtTime, nowHHMM, parseTime } from "./lib/time";
+import { fmtTime, parseTime } from "./lib/time";
+import { parseWholeMinutes } from "./lib/validation";
 import { RoomSelector } from "./components/RoomSelector";
 import { BookingForm } from "./components/BookingForm";
 import { RoomTimeline } from "./components/RoomTimeline";
@@ -25,9 +26,10 @@ interface CheckedContext {
 
 function App() {
   const [selectedId, setSelectedId] = useState(SAMPLE_ROOMS[0].id);
-  const [currentTime, setCurrentTime] = useState(nowHHMM());
-  const [startTime, setStartTime] = useState("10:00");
-  const [endTime, setEndTime] = useState("11:00");
+  const [currentTime, setCurrentTime] = useState("09:00");
+  const [startTime, setStartTime] = useState("11:30");
+  const [durationMinutes, setDurationMinutes] = useState("60");
+  const [roomBlocked, setRoomBlocked] = useState(SAMPLE_ROOMS[0].blocked);
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [checkedContext, setCheckedContext] = useState<CheckedContext | null>(null);
@@ -41,10 +43,10 @@ function App() {
 
   const candidate = useMemo(() => {
     const s = parseTime(startTime);
-    const e = parseTime(endTime);
-    if (Number.isNaN(s) || Number.isNaN(e)) return null;
-    return { start: s, end: e };
-  }, [startTime, endTime]);
+    const d = parseWholeMinutes(durationMinutes);
+    if (Number.isNaN(s) || Number.isNaN(d) || d <= 0) return null;
+    return { start: s, end: s + d };
+  }, [startTime, durationMinutes]);
 
   const clearResult = () => {
     explainSeqRef.current += 1;
@@ -57,37 +59,30 @@ function App() {
 
   const handleSubmit = () => {
     explainSeqRef.current += 1;
-    const current = parseTime(currentTime);
-    const start = parseTime(startTime);
-    const end = parseTime(endTime);
-    const bookingInput = {
-      start,
-      end,
-      now: current,
-      blocked: room.blocked,
-      bookings: room.bookings,
-    };
-    const isAvailable = canBook(bookingInput);
-    const reasonCode = availabilityReason(bookingInput);
-    const res = checkAvailability({
-      room,
-      currentTimeMin: current,
-      startMin: start,
-      endMin: end,
+    const contractRes = evaluateContractRequest(room, {
+      start: startTime,
+      durationMinutes,
+      now: currentTime,
+      roomBlocked,
     });
-    // canBook controls availability; retain the detailed validation feedback.
+    const s = parseTime(startTime);
+    const d = parseWholeMinutes(durationMinutes);
+    const computedEnd =
+      !Number.isNaN(s) && !Number.isNaN(d) && d > 0 ? fmtTime(s + d) : startTime;
+
     setResult({
-      ...res,
-      decision: isAvailable
-        ? "available"
-        : res.decision === "invalid" ? "invalid" : "unavailable",
+      decision: contractRes.decision,
+      reason: contractRes.message,
+      isAvailable: contractRes.isAvailable,
+      reasonCode: contractRes.reasonCode,
+      conflict: contractRes.conflict,
     });
     setCheckedContext({
       roomLabel: room.name,
       start: startTime,
-      end: endTime,
-      isAvailable,
-      reasonCode,
+      end: computedEnd,
+      isAvailable: contractRes.isAvailable,
+      reasonCode: contractRes.reasonCode,
     });
     setExplanation(null);
     setExplaining(false);
@@ -122,9 +117,10 @@ function App() {
   };
 
   const handleReset = () => {
-    setCurrentTime(nowHHMM());
-    setStartTime("10:00");
-    setEndTime("11:00");
+    setCurrentTime("09:00");
+    setStartTime("11:30");
+    setDurationMinutes("60");
+    setRoomBlocked(room.blocked);
     clearResult();
   };
 
@@ -154,6 +150,9 @@ function App() {
             selectedId={selectedId}
             onSelect={(id) => {
               setSelectedId(id);
+              const nextRoom =
+                SAMPLE_ROOMS.find((r) => r.id === id) ?? SAMPLE_ROOMS[0];
+              setRoomBlocked(nextRoom.blocked);
               clearResult();
             }}
           />
@@ -167,13 +166,14 @@ function App() {
                 {room.building} · Floor {room.floor} · Cap {room.capacity} · {room.type}
               </p>
             </div>
-            {room.blocked && <span className="blocked-tag">Blocked</span>}
+            {roomBlocked && <span className="blocked-tag">Blocked</span>}
           </div>
 
           <BookingForm
             currentTime={currentTime}
             startTime={startTime}
-            endTime={endTime}
+            durationMinutes={durationMinutes}
+            roomBlocked={roomBlocked}
             onCurrentTime={(v) => {
               setCurrentTime(v);
               clearResult();
@@ -182,8 +182,12 @@ function App() {
               setStartTime(v);
               clearResult();
             }}
-            onEndTime={(v) => {
-              setEndTime(v);
+            onDurationMinutes={(v) => {
+              setDurationMinutes(v);
+              clearResult();
+            }}
+            onRoomBlocked={(v) => {
+              setRoomBlocked(v);
               clearResult();
             }}
             onSubmit={handleSubmit}
@@ -195,7 +199,7 @@ function App() {
             <RoomTimeline
               bookings={room.bookings}
               candidate={candidate}
-              blocked={room.blocked}
+              blocked={roomBlocked}
             />
           </div>
 

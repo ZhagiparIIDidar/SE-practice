@@ -1,10 +1,11 @@
-import type { CheckInput, CheckResult } from "../types";
-import { getBookingIssue } from "../booking";
+import type { CheckInput, CheckResult, ContractResult, Room } from "../types";
+import { availabilityReason, getBookingIssue, type AvailabilityReason } from "../booking";
 import { fmtTime } from "./time";
+import { validateContractInput, type RawContractRequest } from "./validation";
 
 /**
- * Pure availability check implementing AC1–AC5.
- * Never mutates the room's bookings (AC5).
+ * Pure availability check implementing SC1–SC6 / AC1–AC5.
+ * Never mutates the room's bookings.
  */
 export function checkAvailability(input: CheckInput): CheckResult {
   const { room, currentTimeMin, startMin, endMin } = input;
@@ -16,48 +17,96 @@ export function checkAvailability(input: CheckInput): CheckResult {
     bookings: room.bookings,
   });
 
-  // Keep the original UI messages; booking.ts owns the decision rules.
   if (issue?.kind === "interval") {
     return {
       decision: "invalid",
-      reason:
-        "Enter a valid interval: 0 ≤ start < end ≤ 1440 minutes (00:00–24:00).",
+      isAvailable: false,
+      reasonCode: "invalid_time",
+      reason: "Enter a duration from 1 to 120 minutes.",
     };
   }
   if (issue?.kind === "past") {
     return {
       decision: "invalid",
-      reason: `Start time must be after the current time (${fmtTime(currentTimeMin)}).`,
+      isAvailable: false,
+      reasonCode: "past_time",
+      reason: "Choose a start time later than now.",
     };
   }
-
-  // AC2: reject bookings longer than 120 minutes.
   if (issue?.kind === "duration") {
     return {
-      decision: "unavailable",
-      reason: `Requested length is ${endMin - startMin} min, but the maximum is 120 min.`,
+      decision: "invalid",
+      isAvailable: false,
+      reasonCode: "too_long",
+      reason: "A booking can last at most 120 minutes.",
     };
   }
-
-  // AC3: reject when the room is blocked.
   if (issue?.kind === "blocked") {
     return {
       decision: "unavailable",
-      reason: "This room is blocked and cannot be booked.",
+      isAvailable: false,
+      reasonCode: "room_blocked",
+      reason: `${room.name} is blocked.`,
     };
   }
-
   if (issue?.kind === "overlap") {
     const { conflict } = issue;
     return {
       decision: "unavailable",
-      reason: `Overlaps an existing booking (${fmtTime(conflict.start)}–${fmtTime(conflict.end)}). Touching endpoints are allowed.`,
+      isAvailable: false,
+      reasonCode: "overlap",
+      reason: `Overlaps the booking ${fmtTime(conflict.start)}-${fmtTime(conflict.end)}.`,
       conflict,
     };
   }
 
   return {
     decision: "available",
-    reason: `Interval ${fmtTime(startMin)}–${fmtTime(endMin)} is available (${endMin - startMin} min).`,
+    isAvailable: true,
+    reasonCode: "available",
+    reason: `${room.name} is available ${fmtTime(startMin)}-${fmtTime(endMin)}.`,
+  };
+}
+
+/**
+ * Evaluate the Week 12 contract from raw UI inputs (start, durationMinutes, now, roomBlocked).
+ */
+export function evaluateContractRequest(
+  room: Room,
+  raw: RawContractRequest
+): ContractResult {
+  const validated = validateContractInput(raw);
+  if (!validated.ok) {
+    return {
+      isAvailable: false,
+      reasonCode: validated.reasonCode,
+      message: validated.message,
+      decision: "invalid",
+    };
+  }
+
+  const effectiveRoom: Room = { ...room, blocked: validated.roomBlocked };
+  const res = checkAvailability({
+    room: effectiveRoom,
+    currentTimeMin: validated.nowMin,
+    startMin: validated.startMin,
+    endMin: validated.endMin,
+  });
+  const reasonCode: AvailabilityReason =
+    res.reasonCode ??
+    availabilityReason({
+      start: validated.startMin,
+      end: validated.endMin,
+      now: validated.nowMin,
+      blocked: validated.roomBlocked,
+      bookings: room.bookings,
+    });
+
+  return {
+    isAvailable: res.decision === "available",
+    reasonCode,
+    message: res.reason,
+    decision: res.decision,
+    conflict: res.conflict,
   };
 }
