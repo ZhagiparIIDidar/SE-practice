@@ -34,11 +34,12 @@ export function checkAvailability(input: CheckInput): CheckResult {
     };
   }
   if (issue?.kind === "duration") {
+    const durationMin = endMin - startMin;
     return {
       decision: "invalid",
       isAvailable: false,
       reasonCode: "too_long",
-      reason: "A booking can last at most 120 minutes.",
+      reason: `${durationMin} minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.`,
     };
   }
   if (issue?.kind === "blocked") {
