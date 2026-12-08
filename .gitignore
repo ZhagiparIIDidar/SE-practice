@@ -1,5 +1,7 @@
+AGENT.md
+NOTES.md
+
 node_modules/
-booking.ts
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
