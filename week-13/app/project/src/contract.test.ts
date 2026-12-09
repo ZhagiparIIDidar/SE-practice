@@ -84,6 +84,7 @@ describe("Week 12 contract — Room A-101 (T1–T8)", () => {
     expect(res.reasonCode).toBe("too_long");
     expect(res.message).toContain("121");
     expect(res.message).toContain("120");
+    expect(res.message).toContain("Choose 120 minutes or less");
   });
 
   it("T6: past start time (08:00, 30 min) -> past_time", () => {
