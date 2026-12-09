@@ -62,6 +62,31 @@ describe("Week 12 contract — Room A-101 (T1–T8)", () => {
     expect(res.reasonCode).toBe("too_long");
   });
 
+  it("C2: 120 minutes at 11:30 remains available", () => {
+    const res = evaluateContractRequest(ROOM_A101, {
+      start: "11:30",
+      durationMinutes: "120",
+      now: "09:00",
+      roomBlocked: false,
+    });
+    expect(res.isAvailable).toBe(true);
+    expect(res.reasonCode).toBe("available");
+  });
+
+  it("C3: 121 minutes is too_long and says the limit", () => {
+    const res = evaluateContractRequest(ROOM_A101, {
+      start: "11:30",
+      durationMinutes: "121",
+      now: "09:00",
+      roomBlocked: false,
+    });
+    expect(res.isAvailable).toBe(false);
+    expect(res.reasonCode).toBe("too_long");
+    expect(res.message).toContain("121");
+    expect(res.message).toContain("120");
+    expect(res.message).toContain("Choose 120 minutes or less");
+  });
+
   it("T6: past start time (08:00, 30 min) -> past_time", () => {
     const res = evaluateContractRequest(ROOM_A101, {
       start: "08:00",
