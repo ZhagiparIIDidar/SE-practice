@@ -396,7 +396,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | --- | --- |
 | E1 | no real screenshot evidence/launch-desktop or launch-mobile.png |
 | E2 | evidence/lang-<code>.png for three languages (found none) |
-| A1 | 0 complete exchanges, 6 needed (phase, tool, date, context, a prompt of 10+ words, the response of 30+ words, an evaluation of 20+ words); no complete exchange for: planning, implementation, testing, debugging, refactoring, review |
+| A1 | 0 complete exchanges, 6 needed (phase, tool, date, context, a prompt of 10+ words, the response of 30+ words, an evaluation of 20+ words); no complete exchange for: planning, implementation, testing, debugging, refactoring, review; incomplete: exchange 1, 2, 3 |
 | L1 | section 1 needs: vibe-coding platform |
 | L2 | section 2.1: target audience, user goals, scope, constraints, risks, exclusions; 2.2: 0 FR, 8 needed; 2.2: 0 NFR, 6 needed |
 | L3 | section 2.3: 0 stories, 6 needed |
@@ -409,7 +409,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | L11 | section 7.4: a test with another person: what they tried, found, and what you corrected |
 | L13 | section 8.1: requirements, repository map, constraints, relevant files; 8.2: the review prompt (15+ words); 8.3: 3 accepted, 1 corrected, 1 rejected with reasons and evidence (found 0 / 0 / 0) |
 | L14 | section 9.2: PASS or FAIL for every language, every navigation, every asset, every form, mobile |
-| L15 | section 10: 0 words, the task asks for 400-600 |
 
 ---
 
@@ -423,3 +422,9 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+While adapting the initial draft, I decided to completely remove the template cards featuring someone else's work and replace them with my own projects: the Library web application and the morning digest service. This was necessary so that the portfolio reflected my actual development experience rather than placeholder content. After migrating the data with AI assistance, I personally double-checked every phrasing and technical detail by comparing the descriptions against my repository code. I was confident the cards truly represented my work once they included accurate names of implemented features, and the actual tech stack. The contact section links to my GitHub profile.
+I paid special attention to honestly separating the current status of my projects from future plans. In the Library card, I clearly stated that GitHub OAuth login is already implemented and functional, whereas for the morning digest, I divided the description into two parts: the 24-hour message collection module is ready, while analytics and the web interface are still in development. This approach builds trust with visitors and recruiters because it immediately shows real progress without exaggeration. I verified these boundaries by proofreading the copy across all three languages and ensuring no planned module was described in the past tense as completed.
+Working on trilingual support (kk, ru, en), I realized that website localization goes beyond translating visible strings—it is crucial to preserve the user's interaction context on the page. Instead of creating three separate HTML files, I chose to store all texts in a single dictionary and configured the script so that when switching languages, the visitor stays in their current section, such as #projects, while the browser simultaneously updates the tab title and the lang attribute on the html tag. This simplified markup maintenance and improved accessibility. I tested this mechanism in two browsers by switching languages from different page sections and checking the fallback language when entering an invalid ?lang= parameter.
+I took personal responsibility for choosing the communication channel in the contact section: instead of a standard contact form or publishing my personal phone number and email, I decided to leave only a public link to my GitHub profile. The reason was to protect my personal data from spam and avoid connecting a server-side form handler for a static website. The trade-off is that visitors without a GitHub account may find it harder to message me quickly, though this channel is sufficient for showcasing code and professional communication. The local checks verified that the link points to my GitHub profile and is configured to open in a new tab.
+Before deployment, I ran 12 local checks in Chrome and Edge, testing responsiveness without horizontal scrolling and closing the mobile menu with the Escape key, but noticed that the public InfinityFree address still showed the previous version of the site. Therefore, after uploading the updated HTML, CSS and JavaScript to the hosting server, I will repeat the language-switching and anchor-preservation checks on the live domain. As my next measurable step, I will open the published site on my smartphone, test every link, and ask a classmate without any hints to find the Library card and switch the interface language.
