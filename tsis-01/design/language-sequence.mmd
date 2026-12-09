@@ -1,0 +1,9 @@
+﻿sequenceDiagram
+    actor Visitor
+    participant Page
+    participant Locale as Locale dictionary
+    Visitor->>Page: Open project section via anchor
+    Visitor->>Page: Select another language
+    Page->>Locale: Read translations by selected code
+    Locale-->>Page: Return translated labels and metadata
+    Page-->>Visitor: Update content in place and keep the section anchor
