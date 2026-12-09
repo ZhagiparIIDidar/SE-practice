@@ -105,7 +105,7 @@ is optional: a question you asked me, and the answer, if any.
 
 **Draft repository history**
 
-The author supplied this Git log for the personal draft in `sandbox/sample_proj`. The exported folder has no Git metadata, so the dates and file contents at those commits could not be verified from the export.
+The author supplied this Git log for the draft exported to `sandbox/sample_proj`. The original local Git repository was recovered and the nine commit IDs and author dates were verified. The initial design and implementation commits are dated 2026-12-07. The decision log at `2768d45` records architecture, languages and privacy, but does not contain the complete requirements baseline in section 2.
 
 | Draft commit | Recorded change |
 | --- | --- |
@@ -219,7 +219,7 @@ The contact section links to the public GitHub profile and exposes no phone numb
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** Unverified. In the supplied draft log, `2f431c9` is the first HTML commit and `d609949` follows the responsive, language and mobile navigation work. The first working adaptation in the submission branch is `702eea2`. The first archived runnable release in the new repository is `62c77ce`. Neither snapshot establishes the first untouched AI output.
+**First usable output, committed unchanged:** Unverified. In the recovered draft repository, `2f431c9` contains the first HTML and assets. The HTML at `65e7447` still references nav.js before that file exists. `d609949` is the earliest recovered draft commit with the stylesheet and all scripts referenced by the page. The first working adaptation in the submission branch is `702eea2`; the runnable release was later archived as `62c77ce` in se-endka. The Git history does not establish which of these files were committed directly from the first AI response before revision.
 
 Earliest available prompt for the adaptation (Gemini transcript, Exchange 1):
 
