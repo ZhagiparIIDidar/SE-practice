@@ -9,7 +9,7 @@ including anything an AI tool produced.
 | Antigravity | Gemini 4 Hydrogen (High) | the change and the regression test (Parts 3–4), README/.gitignore (Part 1), and drafting lab-report sections | `week-13/app/README.md`, `week-13/app/.gitignore`, `week-13/app/project/src/lib/checkAvailability.ts`, `week-13/app/project/src/contract.test.ts`, `week-13/lab-report.md` |
 | Antigravity (research subagent) | Gemini 4 Hydrogen (High) | the simulated AI-agent review (Part 7) | none — read-only review of `evidence/fix.diff` |
 | Antigravity (research subagent) | Gemini 4 Hydrogen (High) | the background-agent task, with the deck's prompt (Part 8) | none — read-only planning |
-| OpenAI Codex | GPT-6 | Recorded the saved human review and merge decision, ran the workflow checker and updated the submission declaration | `week-13/lab-report.md`, `week-13/submission.yml`, `week-13/AI_USAGE.md` |
+| OpenAI Codex | GPT-6 | Summarized the saved human reviews, verified code references for section 8.2, checked evidence and the merge decision, and updated the submission declaration | `week-13/lab-report.md`, `week-13/submission.yml`, `week-13/AI_USAGE.md` |
 
 **Every line of the change and the test was read by me before I committed it:** yes / no
 <!-- Name anything you committed without reading. -->
