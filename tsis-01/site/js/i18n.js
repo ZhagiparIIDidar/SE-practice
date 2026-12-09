@@ -90,7 +90,10 @@
       var node = textNodes[i];
       var key = node.getAttribute("data-i18n");
       if (key) {
-        node.textContent = translate(lang, key);
+        var text = translate(lang, key);
+        if (text) {
+          node.textContent = text;
+        }
       }
     }
 
