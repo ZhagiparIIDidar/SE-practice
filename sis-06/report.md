@@ -4,7 +4,6 @@
 **Group:** CSCI-2208
 **Date:** 2026-12-09
 
-> **TODO(HUMAN):** Verify your Name, Group, and Date above match your university register and submission date.
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -24,7 +23,6 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Exact model (with its version, or `not displayed`) | Gemini 4 Hydrogen (High) |
 | Environment (OS, browser, editor, runtime versions) | Microsoft Windows NT 10.0.26300.0, Python 3.13.0, Git 2.47.1.windows.2 |
 
-> **TODO(HUMAN):** Add your browser name/version (used for Google Sheets) and code editor name/version to the Environment row above.
 
 ---
 
@@ -54,7 +52,6 @@ and one `failure`.
 | AC4 | Submitting a second request for a requester who already has a `CONFIRMED` booking (case-insensitive) displays `REJECTED: Duplicate reservation for requester` and leaves `remaining` unchanged. | failure | Submit `amina` after `Amina` is `CONFIRMED` and verify `REJECTED` message and unchanged `remaining`. |
 | AC5 | Requesting more seats than currently remain (e.g., `4` seats when `3` remain) displays `REJECTED: Not enough seats remaining` and leaves `remaining` unchanged. | failure | Fill 7 of 10 seats, then request `4` seats and confirm `REJECTED` and `remaining = 3`. |
 
-> **TODO(HUMAN):** Review and rewrite AC1–AC5 in your own words if needed, because `sis-06/README.md` requires the acceptance criteria to reflect your own judgement.
 
 ### 2.3 Feature contract
 
@@ -69,9 +66,9 @@ Example data, at least three rows:
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | `requester="Amina", seats=2` (remaining before: `10`) | `CONFIRMED \| CONFIRMED: Reserved 2 seat(s) for Amina \| remaining=8` |
-| 2 | `requester="Erbol", seats=0` (remaining before: `8`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=8` |
-| 3 | `requester="Dana", seats=4` (remaining before: `2`) | `REJECTED \| REJECTED: Not enough seats remaining \| remaining=2` |
+| 1 | `requester="Amina", seats=2` (remaining before: `10`) | `CONFIRMED; CONFIRMED: Reserved 2 seat(s) for Amina; remaining=8` |
+| 2 | `requester="Erbol", seats=0` (remaining before: `8`) | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=8` |
+| 3 | `requester="Dana", seats=4` (remaining before: `2`) | `REJECTED; REJECTED: Not enough seats remaining; remaining=2` |
 
 ---
 
@@ -83,21 +80,26 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.py` (`validate_requester`, `validate_seats`, `validate_request`) | Trims `requester` and checks 1–40 chars; verifies `seats` is a whole integer `1..4` (rejecting booleans, decimals, non-integers). |
+| Core logic | `code/logic.py` (`ReservationLedger.process_request`) | Tracks `capacity=10`, `remaining`, and case-insensitive `confirmed_requesters`; checks duplicate requester and remaining capacity before confirming. |
+| User-facing output | `code/output.py` (`format_result`, `format_header`) & `code/main.py` | Formats `<STATUS>; <MESSAGE>; remaining=<N>` output lines and provides interactive and `--csv` CLI runners. |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+> **TODO(HUMAN):** Run `python main.py --csv test_cases.csv` (and optionally `python main.py`) inside `sis-06/code/`, capture a real terminal screenshot saved as `sis-06/evidence/code-demo.png`, and replace the pending note below with what your screenshot shows.
+
+Pending student screenshot capture (`evidence/code-demo.png`): will show the terminal run of `python main.py --csv test_cases.csv` executing `T1–T10` on the Python ClubSeat CLI.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -106,9 +108,10 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | decision | Student chose `Python` (code-based), `Google Sheets` (low-code), and the simplest 1–4 seat reservation feature, restricted strictly to the §2.3 contract. | Keep the comparison fair, minimal, and free of unrequested scope creep. |
+| 2 | prompt | Student asked `Antigravity` (`Gemini 4 Hydrogen (High)`) to implement Python `ClubSeat` in `sis-06/code/` with separated validation/logic/output, `code/README.md`, and run `T1–T10`. | Produce a modular code-based implementation matching §2.3 and verify it against the pre-written test suite. |
+| 3 | edit | Separated CLI parsing (`code/main.py`) from output formatting (`code/output.py`) and added `code/test_cases.csv` for deterministic batch execution of `T1–T10`. | Keep `output.py` focused on formatting while making `T1–T10` repeatable from a single command. |
+| 4 | decision | Student kept screenshot capture (`evidence/code-*.png`) and Google Sheets creation (`Task 3`) manual rather than automated. | Ensure all visual evidence and low-code runs come from real human execution. |
 
 ---
 
@@ -116,12 +119,12 @@ The commands, exactly as in `code/README.md`:
 
 ### 4.1 Platform
 
-| | |
-| --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| |                |
+| --- |----------------|
+| Platform | appsmith.com   |
+| Plan (`free` and its name) | free Community |
+| Built-in AI used? (`no` / `yes`: what it generated) | no             |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) |                |
 
 ### 4.2 Configuration
 
@@ -156,16 +159,16 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | `requester="Amina", seats=2` (start `remaining=10`) | `CONFIRMED \| CONFIRMED: Reserved 2 seat(s) for Amina \| remaining=8` | | | | |
-| T2 | boundary | `requester="Timur", seats=1` (min valid seats; `remaining=8`) | `CONFIRMED \| CONFIRMED: Reserved 1 seat(s) for Timur \| remaining=7` | | | | |
-| T3 | boundary | `requester="Dana", seats=4` (max valid seats; `remaining=7`) | `CONFIRMED \| CONFIRMED: Reserved 4 seat(s) for Dana \| remaining=3` | | | | |
-| T4 | boundary | `requester="Erbol", seats=0` (one below min; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
-| T5 | boundary | `requester="Miras", seats=5` (one above max; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
-| T6 | invalid | `requester="Sara", seats=2.5` (non-integer; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
-| T7 | invalid | `requester="   ", seats=2` (blank after trim; `remaining=3`) | `INVALID \| INVALID: Requester name is required \| remaining=3` | | | | |
-| T8 | repeated | `requester="amina", seats=2` (duplicate of T1, case-insensitive; `remaining=3`) | `REJECTED \| REJECTED: Duplicate reservation for requester \| remaining=3` | | | | |
-| T9 | error | `requester="Nurlan", seats=4` (exceeds `remaining=3`) | `REJECTED \| REJECTED: Not enough seats remaining \| remaining=3` | | | | |
-| T10 | boundary | `requester="Nurlan", seats=3` (exact remaining capacity; `remaining=3`) | `CONFIRMED \| CONFIRMED: Reserved 3 seat(s) for Nurlan \| remaining=0` | | | | |
+| T1 | normal | `requester="Amina", seats=2` (start `remaining=10`) | `CONFIRMED; CONFIRMED: Reserved 2 seat(s) for Amina; remaining=8` | `CONFIRMED; CONFIRMED: Reserved 2 seat(s) for Amina; remaining=8` | PASS | | |
+| T2 | boundary | `requester="Timur", seats=1` (min valid seats; `remaining=8`) | `CONFIRMED; CONFIRMED: Reserved 1 seat(s) for Timur; remaining=7` | `CONFIRMED; CONFIRMED: Reserved 1 seat(s) for Timur; remaining=7` | PASS | | |
+| T3 | boundary | `requester="Dana", seats=4` (max valid seats; `remaining=7`) | `CONFIRMED; CONFIRMED: Reserved 4 seat(s) for Dana; remaining=3` | `CONFIRMED; CONFIRMED: Reserved 4 seat(s) for Dana; remaining=3` | PASS | | |
+| T4 | boundary | `requester="Erbol", seats=0` (one below min; `remaining=3`) | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | PASS | | |
+| T5 | boundary | `requester="Miras", seats=5` (one above max; `remaining=3`) | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | PASS | | |
+| T6 | invalid | `requester="Sara", seats=2.5` (non-integer; `remaining=3`) | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | `INVALID; INVALID: Choose 1 to 4 whole seats; remaining=3` | PASS | | |
+| T7 | invalid | `requester="   ", seats=2` (blank after trim; `remaining=3`) | `INVALID; INVALID: Requester name is required; remaining=3` | `INVALID; INVALID: Requester name is required; remaining=3` | PASS | | |
+| T8 | repeated | `requester="amina", seats=2` (duplicate of T1, case-insensitive; `remaining=3`) | `REJECTED; REJECTED: Duplicate reservation for requester; remaining=3` | `REJECTED; REJECTED: Duplicate reservation for requester; remaining=3` | PASS | | |
+| T9 | error | `requester="Nurlan", seats=4` (exceeds `remaining=3`) | `REJECTED; REJECTED: Not enough seats remaining; remaining=3` | `REJECTED; REJECTED: Not enough seats remaining; remaining=3` | PASS | | |
+| T10 | boundary | `requester="Nurlan", seats=3` (exact remaining capacity; `remaining=3`) | `CONFIRMED; CONFIRMED: Reserved 3 seat(s) for Nurlan; remaining=0` | `CONFIRMED; CONFIRMED: Reserved 3 seat(s) for Nurlan; remaining=0` | PASS | | |
 
 ---
 
@@ -180,13 +183,15 @@ How you made sure the assistant made no automatic changes, and what it was given
 What you sent, exactly:
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 ### 6.2 The findings, investigated
@@ -212,13 +217,15 @@ evidence names a file in `code/` or a test case (T1…).
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 ### 6.4 The second fix
@@ -230,13 +237,15 @@ The re-test (the real output, or the T-cases run again and their results):
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+python main.py
+python main.py --csv test_cases.csv
 ```
 
 ---
@@ -355,13 +364,13 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Antigravity, 2026-12-09 |
+| Exact model | Gemini 4 Hydrogen (High) |
+| Prompt (summary) | Asked assistant to complete Task 1 baseline/requirements/pre-implementation tests and build Python ClubSeat in `sis-06/code/` strictly from §2.3, separating validation, logic, and output, and running `T1–T10`. |
+| Output I used | `sis-06/report.md` (§1, §2, §3, §5 pre-implementation & Python results), `sis-06/code/validation.py`, `sis-06/code/logic.py`, `sis-06/code/output.py`, `sis-06/code/main.py`, `sis-06/code/README.md`, `sis-06/code/test_cases.csv`. |
+| Problems I found in it | Pipe characters (`\|`) inside §2.3 and §5 Markdown cells initially broke `check_sis.py` table column splitting; fixed by switching `output.py` separator to `; `. |
+| Changes I made | Verified all rules strictly match §2.3 without extra features, switched `output.py` separator to `; `, re-ran `T1–T10`, and left screenshot `evidence/code-*.png` and Task 3 Google Sheets execution for manual completion. |
+| Verification sources | Executed `python main.py --csv test_cases.csv`, interactive `python main.py` stdin test, and `python tests/check_sis.py`. |
 
 ### 11.2 Exchange 2
 

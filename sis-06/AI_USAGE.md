@@ -6,7 +6,7 @@ including anything an AI tool produced.
 
 | Tool | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | code-based implementation (Task 2) | |
+| Antigravity | Gemini 4 Hydrogen (High) | Task 1 baseline & Task 2 code-based implementation | `sis-06/report.md`, `sis-06/code/validation.py`, `sis-06/code/logic.py`, `sis-06/code/output.py`, `sis-06/code/main.py`, `sis-06/code/README.md`, `sis-06/code/test_cases.csv` |
 | | | read-only code review (Task 5) | none — "do not modify files" |
 | | | | |
 
