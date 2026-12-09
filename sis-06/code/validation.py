@@ -9,7 +9,7 @@ _INT_PATTERN = re.compile(r"^\s*[+-]?\d+\s*$")
 
 
 def validate_requester(raw_requester):
-    """Validate and trim the requester name according to the feature contract."""
+    """Validate, trim, and check the requester name for disallowed characters."""
     if not isinstance(raw_requester, str):
         return False, None, "INVALID: Requester name is required"
 
@@ -18,6 +18,8 @@ def validate_requester(raw_requester):
         return False, None, "INVALID: Requester name is required"
     if len(requester) > MAX_REQUESTER_LEN:
         return False, None, "INVALID: Requester name must be 40 characters or fewer"
+    if any(ord(ch) < 32 or ord(ch) == 127 or ch == ";" for ch in requester):
+        return False, None, "INVALID: Requester name contains disallowed control characters or ';'"
     return True, requester, None
 
 
