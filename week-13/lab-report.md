@@ -14,7 +14,7 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 
 | | |
 | --- | --- |
-| Starting point (`week-12`, `week-11` or `new`) | week-12 |
+| Starting point | week-12 |
 | Baseline commit — Part 1, step 5 | `291999b` |
 | Stack (language, framework, test runner) | TypeScript, React + Vite, Vitest 3.2.4 |
 | Test command | `npm test` (from `week-13/app/`) |
@@ -22,7 +22,7 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | My reviewer's GitHub username (reviews my PR) | Yerassy11 |
 | The classmate whose PR I review (GitHub username) | Yerassy11 |
 | AI chat for Parts 7–8 (tool) | Antigravity |
-| Its exact model (with its version, or `not displayed`) | Gemini 4 Hydrogen (High) |
+| Its exact model | Gemini 4 Hydrogen (High) |
 
 ---
 
@@ -88,7 +88,7 @@ $ cd week-13/app && npm test
 ### 3.2 The board
 
 <!-- What evidence/issues.png shows: the board or the list, and where each issue is. Write below this line -->
-`evidence/issues.png` shows the GitHub Issues list (`is:issue state:open`, 2 Open / 2 Active) in `ZhagiparIIDidar/SE-practice`, displaying `#18` ("Improve feedback for invalid duration > 120", label `test`) and `#19` ("Add a regression test for 121 minutes", label `bug`), both assigned to `ZhagiparIIDidar`.
+Issues #18 and #19 are linked in the PR screenshot. The separate issues-list screenshot is missing.
 
 ---
 
@@ -109,6 +109,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- |
 | `cc6921a` | Explain the 120-minute limit for 121-minute requests (#18) | #18 |
 | `9f3aa60` | C3: add regression test for 121-minute too_long message (#19) | #19 |
+| `d3b0a9f` | C3: assert the corrective instruction in the 121-minute message (#19) | #19 |
 
 ### 4.3 The changed files
 
@@ -174,7 +175,7 @@ $ cd week-13/app && npm test
 ### 5.3 Before and after
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
-`evidence/before.png` shows the baseline UI for Room A-101 (`09:00` current time, `11:00` start, `121` min duration) returning `isAvailable: false`, `reasonCode: too_long`, and the message `"A booking can last at most 120 minutes."`. `evidence/after.png` shows the `fix/duration-feedback` branch UI for Room A-101 (`09:00` current time, `11:30` start, `121` min duration) returning `isAvailable: false`, `reasonCode: too_long`, and the updated message `"121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less."`.
+`evidence/before.png` shows the original duration warning for a 121-minute request at 11:00. `evidence/after.png` shows the revised warning for a 121-minute request at 11:30. Both show `reasonCode: too_long`. The lab requires a baseline capture at 11:30 to match the feature screenshot.
 
 ---
 
@@ -182,14 +183,12 @@ $ cd week-13/app && npm test
 
 | | |
 | --- | --- |
-| Pull request URL | |
+| Pull request URL | https://github.com/ZhagiparIIDidar/SE-practice/pull/20 |
 | Base ← compare | `week-13` ← `fix/duration-feedback` |
 | Title | Explain the 120-minute limit for 121-minute requests (#18, #19) |
 | Issues linked | #18, #19 |
 
-> **TODO(HUMAN):** Open this PR on GitHub (`week-13` ← `fix/duration-feedback`, NOT `main`), drag `week-13/evidence/before.png` and `week-13/evidence/after.png` into the description, assign `Yerassy11` as reviewer, and paste the PR URL above.
-
-The description as it stands on GitHub, pasted:
+Local description draft. The screenshot verifies the title, branches and links to both issues.
 
 ```text
 ## Problem
@@ -219,39 +218,41 @@ Low risk: only the `too_long` feedback string in `checkAvailability.ts` and unit
 | --- | --- |
 | Reviewer (GitHub username) | Yerassy11 |
 
-> **TODO(HUMAN):** After `Yerassy11` reviews your PR (2+ substantive comments + Approve/Request changes/Reject + 1-sentence justification), reply to each comment, record the comments/answers/decision here, and save `week-13/evidence/pr-review.png`.
-
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | In `week-13/app/project/src/contract.test.ts`, the C3 test (121 minutes) checks the reason code `too_long` and the numbers 120 and 121, but would still pass if the instruction "Choose 120 minutes or less" disappeared from the message. | `TODO(HUMAN)` | Added `expect(res.message).toContain("Choose 120 minutes or less");` in C3 (`week-13/app/project/src/contract.test.ts`, commit `d3b0a9f`, `#19`); `npx vitest run`: `66 passed (66)` |
-| 2 | | | |
+| 1 | `project/src/contract.test.ts:83` - C2 correctly checks that a 120-minute request remains available under AC2. C3 checks rejection and the numbers 120 and 121, but it would still pass if "Choose 120 minutes or less" disappeared from the message. Please add an assertion for this corrective instruction so the regression test also protects the actionable feedback required by AC6, then rerun the suite. | Good catch. I added an assertion in C3 that the message contains the instruction "Choose 120 minutes or less" (commit d3b0a9f). Full suite after the change: 66 passed, 0 failed. C2 is unchanged and still checks that 120 minutes is available. | Commit d3b0a9f adds the requested assertion. |
+| 2 | `project/src/lib/checkAvailability.ts:42` - The updated message includes the actual duration calculated from endMin - startMin, the 120-minute limit and the instruction to choose 120 minutes or less. This addresses AC6. The shown diff preserves reasonCode: "too_long" and isAvailable: false, so the change remains focused on feedback. | Thanks for checking. The code and booking logic are unchanged; only the message text changed. The test update will make the instruction part of the contract. | No additional edit was requested for the implementation. |
 
-> **TODO(HUMAN):** Fill in your reply in **My answer** for comment #1, add any second comment from `Yerassy11` in row #2 (with your reply and whether anything changed), select the reviewer's final **Decision** below (`approve` / `request changes` / `reject`), paste their 1-sentence justification, and save `week-13/evidence/pr-review.png`.
+**Decision:** approve
 
-**Decision:** approve / request changes / reject
+The initial GitHub review requested a C3 assertion, as quoted below. The author confirmed that Yerassy11 approved after commit d3b0a9f. The final approval wording is pending.
 
-<!-- The reviewer's justification, as written on the PR. Write below this line -->
+> The implementation provides the required feedback, and C2 protects the inclusive 120-minute boundary. I request one focused test improvement before approval: add an assertion that C3 includes the instruction to reduce the duration, then provide the updated test output. My review is based on the displayed diff; I have not independently run this branch.
 
-> **TODO(HUMAN):** Paste `Yerassy11`'s final review justification here.
+Source: `evidence/pr-review-1.png` and `evidence/pr-review-2.png`.
 
 ### 7.2 The review I gave
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | |
+| The pull request I reviewed (URL) | https://github.com/Yerassy11/se-practice/pull/20 |
+
+PR facts (from description): modifies `availabilityContract.ts` (new `too_long` message: `"You requested 121 minutes. The maximum is 120 minutes. Please choose 120 minutes or less."`) and `availabilityContract.test.ts` (C3 regression test + C2 test for exactly 120 minutes). Baseline `10d47b3`: 56 tests pass; feature branch: 58 tests pass; the new C3 test fails against the baseline; `reasonCode` stays `too_long`.
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | `TODO(HUMAN)` (paste comment on before/after behaviour with file and line) | Thank you for checking the before-and-after behavior. The updated C3 message satisfies AC6 by stating the requested 121 minutes, the 120-minute limit and the corrective action. The condition duration > 120, reasonCode = too_long and isAvailable = false are preserved, as required by AC2. No further change is needed for this comment. | no — author confirmed the updated C3 message satisfies AC6 and preserves `duration > 120`, `reasonCode = too_long`, and `isAvailable = false` |
+| 2 | `TODO(HUMAN)` (paste comment on test coverage with file and line) | Thank you for reviewing the test coverage. C2 confirms that exactly 120 minutes remains available under AC2. The C3 regression test passes on the feature branch and fails against the baseline because the old message omits 121. C4-C7 also preserve overlap rejection, blocked-room rejection, endpoint adjacency and unchanged bookings. All 58 tests pass on the feature branch. No further change is needed for this comment. | no — author confirmed C2, C3, and C4–C7 coverage and all 58 tests pass on the feature branch |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
+
+GitHub records the approval by ZhagiparIIDidar. The original inline comments and justification still need to be copied.
 
 <!-- My justification, as I wrote it on the PR. Write below this line -->
 
-> **TODO(HUMAN):** Review `Yerassy11`'s PR in their repository (leave 2+ substantive comments, record their answers, your decision, and 1-sentence justification), and paste their PR URL above.
+> **TODO(HUMAN):** Paste your 2 review comments (with exact file and line) in rows 1 and 2 above, select your final **Decision** (`approve` / `request changes` / `reject`), and write your 1-sentence justification below this line.
 
 ---
 
@@ -266,7 +267,7 @@ Review this pull request diff in read-only mode: do not rewrite or modify any fi
 
 Here is the diff (`week-13/evidence/fix.diff`):
 
-```diff
+~~~diff
 diff --git a/week-13/app/project/src/contract.test.ts b/week-13/app/project/src/contract.test.ts
 index 970f114..d0aa0a2 100644
 --- a/week-13/app/project/src/contract.test.ts
@@ -320,7 +321,7 @@ index 76795ba..c2b5650 100644
      };
    }
    if (issue?.kind === "blocked") {
-```
+~~~
 
 Return your structured review with all three reviewers (security, performance, tests), including exact file and line, severity (high, medium, or low), and evidence for each finding.
 ````
@@ -332,7 +333,7 @@ Read-only review of `week-13/evidence/fix.diff` (covering `week-13/app/project/s
 
 ---
 
-### 1. Security Reviewer (Permissions, Secrets, Input Risks)
+ ### 1. Security Reviewer (Permissions, Secrets, Input Risks)
 
 Summary: No `high` or `medium` security issues. The diff introduces no credential/secret material, no permission/authorization changes, and no dangerous sinks (HTML injection, eval, shell, network).
 
@@ -342,7 +343,7 @@ Summary: No `high` or `medium` security issues. The diff introduces no credentia
 
 ---
 
-### 2. Performance Reviewer (Unnecessary Work, Regressions)
+ ### 2. Performance Reviewer (Unnecessary Work, Regressions)
 
 Summary: No `high` or `medium` performance regressions. Production code adds only a single O(1) subtraction and short template string on an error path.
 
@@ -355,7 +356,7 @@ Summary: No `high` or `medium` performance regressions. Production code adds onl
 
 ---
 
-### 3. Test Reviewer (Missing Cases, Weak Assertions)
+ ### 3. Test Reviewer (Missing Cases, Weak Assertions)
 
 - **[Medium] Weak substring assertions in `C3` fail to verify message semantics or `decision`**
   - **File & Line:** `week-13/app/project/src/contract.test.ts:83-86`
@@ -508,48 +509,58 @@ Add a focused regression test (and verify boundary behavior) for a **121-minute 
 
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
-| Issue is clear and linked to the PR | | |
-| Diff is focused; no secrets or unrelated changes | | |
-| Required tests pass and evidence is visible | | |
-| Reviewer questions are answered | | |
-| Human reviewer approves before merge | | |
+| Issue is clear and linked to the PR | yes | PR #20 links issues #18 and #19 in the Problem section. |
+| Diff is focused; no secrets or unrelated changes | yes | The baseline-to-feature diff changes only checkAvailability.ts and contract.test.ts. |
+| Required tests pass and evidence is visible | yes | The review reply records 66 passing tests. An independent run passed 64 tests on the baseline and 66 on d3b0a9f. |
+| Reviewer questions are answered | yes | Both replies appear in the review screenshots. Commit d3b0a9f adds the requested C3 assertion. |
+| Human reviewer approves before merge | yes | The author confirmed approval by Yerassy11 after d3b0a9f. The saved screenshots show the earlier change request and replies. |
 
-**Decision:** MERGED / NO MERGE
+**Decision:** MERGED
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | |
-| Blocker and next step (if NO MERGE) | |
+| Merge commit (if merged) | `c80f0a8` |
+| Blocker and next step (if NO MERGE) | N/A |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-(paste here)
+*   3b272c0 Merge remote-tracking branch 'origin/week-13' into week-13
+|\
+| *   c80f0a8 Merge pull request #20 from ZhagiparIIDidar/fix/duration-feedback
+| |\
+| | * d3b0a9f C3: assert the corrective instruction in the 121-minute message (#19)
+| | * 9f3aa60 C3: add regression test for 121-minute too_long message (#19)
+| | * cc6921a Explain the 120-minute limit for 121-minute requests (#18)
+| |/
+* | 8daa105 lab-report.md
+* | a716d76 AI Usage Disclosure, lab-report.md Setup
+|/
+* 291999b baseline
+* 6a7d9aa inital commit
 ```
-
-> **TODO(HUMAN):** After completing the review and merge decision (MERGED or NO MERGE), fill the 5 merge-gate rows, decision, merge commit (or blocker), and `git log --oneline --graph -n 12` above.
 
 ### 9.4 The evidence trace
 
 | | |
 | --- | --- |
-| Issue IDs | |
-| Branch | |
-| Commit IDs | |
-| Pull request | |
-| Reviewer | |
-| Test result | |
-| Final merge status | |
-
-> **TODO(HUMAN):** Fill the evidence trace once the PR number and merge decision are final.
+| Issue IDs | #18, #19 |
+| Branch | `fix/duration-feedback` |
+| Commit IDs | `cc6921a`, `9f3aa60`, `d3b0a9f`, `c80f0a8` |
+| Pull request | https://github.com/ZhagiparIIDidar/SE-practice/pull/20 |
+| Reviewer | Yerassy11 |
+| Test result | C1-C7 PASS, recorded feature suite 66 passed |
+| Final merge status | MERGED (`c80f0a8`) |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
-Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
-
 | Check | Why it stays |
 | --- | --- |
-| | |
+| A4 | Ignored local dependencies are present. Git tracks no dependency files. |
+| E1 | The issues-list screenshot is missing. |
+| L8 | The student still needs to copy the original review comments and justification. |
+| L9 | The student must independently classify the AI findings. |
+| L13 | The student must write the personal reflection. |
 
 ---
 
