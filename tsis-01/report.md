@@ -13,7 +13,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | Google Gemini (paid; exact tier unspecified), Codex (free), and InfinityFree hosting (free). |
+| Vibe-coding platform and plan (`free` and its name) | Google Gemini (free, per the author), Codex (free), and InfinityFree hosting (free). |
 | Assistant (tool) | Codex for the adaptation. The original draft tool is unconfirmed. |
 | Exact model (with its version, or `not displayed`) | not displayed |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML, CSS and vanilla JavaScript |
