@@ -97,9 +97,7 @@ python main.py --csv test_cases.csv
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
 
-> **TODO(HUMAN):** Run `python main.py --csv test_cases.csv` (and optionally `python main.py`) inside `sis-06/code/`, capture a real terminal screenshot saved as `sis-06/evidence/code-demo.png`, and replace the pending note below with what your screenshot shows.
-
-Pending student screenshot capture (`evidence/code-demo.png`): will show the terminal run of `python main.py --csv test_cases.csv` executing `T1–T10` on the Python ClubSeat CLI.
+`evidence/code-demo.png` shows the PowerShell terminal inside `sis-06\code` running `python main.py --csv test_cases.csv` and printing Rows 2–11 (`T1–T10`) with `CONFIRMED`, `INVALID`, and `REJECTED` statuses, messages, and `remaining` counts ending at `remaining=0`.
 
 ### 3.4 AI prompts, edits and my own decisions
 
