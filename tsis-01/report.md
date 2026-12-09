@@ -13,7 +13,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | Google Gemini and Codex. Assistant plan names were not recorded. |
+| Vibe-coding platform and plan (`free` and its name) | Google Gemini (paid; exact tier unspecified), Codex (free), and InfinityFree hosting (free). |
 | Assistant (tool) | Codex for the adaptation. The original draft tool is unconfirmed. |
 | Exact model (with its version, or `not displayed`) | not displayed |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML, CSS and vanilla JavaScript |
@@ -405,7 +405,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L1 | The Gemini and Codex plan names were not recorded. InfinityFree hosting is on the free plan. |
 | L4 | The first requirements checkpoint and its date are unverified. The retrospective baseline and backlog are recorded in section 2. |
 | L7 | The earliest supplied adaptation prompt is quoted. The first untouched usable output is not verified by the draft log. |
 | L8 | The site contains no form or localized validation message. Invalid locale codes fall back to Russian without a notice. |
