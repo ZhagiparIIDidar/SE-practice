@@ -13,7 +13,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | |
+| Vibe-coding platform and plan (`free` and its name) | Google Gemini and Codex. Assistant plan names were not recorded. |
 | Assistant (tool) | Codex for the adaptation. The original draft tool is unconfirmed. |
 | Exact model (with its version, or `not displayed`) | not displayed |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML, CSS and vanilla JavaScript |
@@ -26,75 +26,69 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 ### 2.1 Baseline
 
+The baseline is reconstructed from the supplied Gemini transcript, design materials and released site. The date of the original written baseline is unverified.
+
 | | |
 | --- | --- |
-| Target audience | |
-| User goals | |
-| Scope | |
-| Constraints | |
-| Risks | |
-| Exclusions | |
+| Target audience | Classmates, course staff and visitors interested in Didar's coursework and software projects. |
+| User goals | Learn what Didar studies and builds, distinguish working features from planned work, and find his public GitHub profile. |
+| Scope | A single public page covering education, subjects, projects, interests, goals and contact in Kazakh, Russian and English. |
+| Constraints | Static HTML, CSS and JavaScript, free InfinityFree hosting, no private student data in the web bundle. |
+| Risks | Stale translation assets, inconsistent language keys, missing mobile navigation, and template claims about someone else's work. |
+| Exclusions | Server-side form processing, sign-in, analytics, and access to the projects' private data or code. |
 
 ### 2.2 Requirements
 
-At least 8 functional requirements:
-
 | ID | Functional requirement |
 | --- | --- |
-| FR-01 | |
-| FR-02 | |
-| FR-03 | |
-| FR-04 | |
-| FR-05 | |
-| FR-06 | |
-| FR-07 | |
-| FR-08 | |
-
-At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
-privacy, security, performance, maintainability: all seven covered between them.
+| FR-01 | Provide fragment links to each portfolio section from the page navigation. |
+| FR-02 | Open the navigation on narrow screens and close it when the visitor presses Escape. |
+| FR-03 | Offer complete Kazakh, Russian and English versions from a single URL path. |
+| FR-04 | Update the page title, language attribute and rendered content when the language changes while preserving the current fragment. |
+| FR-05 | Save the selected language locally. Use a supported URL language before the saved choice, then fall back to Russian. |
+| FR-06 | Present four project cards. Describe working GitHub OAuth in Library and identify analytics and the interface as future work for the digest. |
+| FR-07 | Offer contact through the author's public GitHub profile and show a privacy notice. |
+| FR-08 | Use section anchors and an active-location indicator to help visitors identify their current section. |
 
 | ID | Quality | Non-functional requirement (measurable) |
 | --- | --- | --- |
-| NFR-01 | | |
-| NFR-02 | | |
-| NFR-03 | | |
-| NFR-04 | | |
-| NFR-05 | | |
-| NFR-06 | | |
+| NFR-01 | Responsiveness | At 320, 375, 768, 960 and 1440 CSS px, the document scroll width must stay within the viewport. |
+| NFR-02 | Usability, accessibility | The first Tab must focus a visible skip link. Escape must close the open mobile menu and return focus to its toggle. |
+| NFR-03 | Privacy | The public bundle must contain no student ID, private phone number, contact form, or analytics. The only site-defined persisted visitor preference is the locale. |
+| NFR-04 | Security | The public release must open over HTTPS. The external GitHub link must carry noopener and noreferrer. |
+| NFR-05 | Performance | Keep deployable assets below 2 MB and use no remotely loaded fonts, libraries or images. |
+| NFR-06 | Maintainability | Store translations in one dictionary with the same keys across all three locales. Every HTML binding must resolve. |
 
 ### 2.3 User stories and acceptance criteria
 
-At least 6 stories:
-
 | ID | As a … I want … so that … |
 | --- | --- |
-| US-01 | |
-| US-02 | |
-| US-03 | |
-| US-04 | |
-| US-05 | |
-| US-06 | |
-
-At least one criterion per story, in Given / When / Then:
+| US-01 | As a visitor, I want to jump to Projects so that I can read the selected work quickly. |
+| US-02 | As a multilingual visitor, I want to change language on the current section so that I keep my place. |
+| US-03 | As a returning visitor, I want my language choice remembered so that I can read immediately. |
+| US-04 | As a keyboard visitor on a narrow screen, I want Escape to dismiss the menu so that I can continue browsing. |
+| US-05 | As someone looking to contact the author, I want a public GitHub link so that I can reach the profile without entering personal details. |
+| US-06 | As a visitor comparing work, I want project cards in my language so that I can understand what the author built. |
 
 | ID | Story | Given | When | Then |
 | --- | --- | --- | --- | --- |
-| AC-01 | US-01 | | | |
-| AC-02 | US-02 | | | |
-| AC-03 | US-03 | | | |
-| AC-04 | US-04 | | | |
-| AC-05 | US-05 | | | |
-| AC-06 | US-06 | | | |
+| AC-01 | US-01 | The desktop navigation is visible | I activate Projects | The URL fragment is projects and the matching link is identified as the current location. |
+| AC-02 | US-02 | The page is open at Subjects in Russian | I select English | The Subjects fragment remains and the HTML language, title and URL language reflect the new choice. |
+| AC-03 | US-03 | English was previously selected and saved | I reopen the origin without a language parameter | The English interface loads from the saved preference. |
+| AC-04 | US-04 | The mobile menu is open | I press Escape | The menu closes and keyboard focus returns to the menu toggle. |
+| AC-05 | US-05 | The Contact section is displayed | I inspect how to contact the author | The page provides the correct GitHub URL with new-tab protections and asks for no form input. |
+| AC-06 | US-06 | The released site is served over HTTPS | I open each of the three language versions | Four project headings are rendered in each locale, including Library and Morning Digest. |
 
 ### 2.4 Backlog
 
-**Priority:** `must`, `should` or `could`. **Iteration:** 1, 2, … (at least two).
+This backlog groups the recorded work into two iterations. Historical sprint planning records were unavailable.
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
+| Portfolio information and anchor navigation | US-01, FR-01, FR-06, FR-08 | must | 1 | Implemented |
+| Language overlay and persistence | US-02, US-03, FR-03–FR-05 | must | 1 | Implemented |
+| Keyboard navigation and GitHub contact | US-04, US-05, FR-02, FR-07 | must | 2 | Verified |
+| Peer fixes and public release checks | US-06, NFR-01, NFR-04, NFR-06 | should | 2 | Published and verified |
 
 ### 2.5 Checkpoints
 
@@ -103,7 +97,7 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
+| CP1 Requirements | Unverified | Unverified | | No standalone requirements checkpoint appears in the supplied history. The baseline below was reconstructed from the transcript and shipped behaviour. |
 | CP2 Design | 2026-12-09 | 2991daa | | Saved desktop and mobile wireframes, component diagram and language sequence diagram. |
 | CP3 Prototype | 2026-12-09 | 702eea2 | | Adapted the draft to Didar's portfolio and verified it locally. |
 | CP4 Quality | 2026-12-09 | 0ab7ff7 | | Recorded local Chrome and Edge results and the draft submission status. |
@@ -131,38 +125,38 @@ The author supplied this Git log for the personal draft in `sandbox/sample_proj`
 
 ### 3.1 Content inventory
 
-Every page section, photograph, icon, certificate or external item. **kk / ru / en:** `yes` when that
-language version exists (`n/a` for an image without text).
-
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| Introduction and education | yes | yes | yes | Didar's own profile and KBTU coursework notes | Author-provided content |
+| Subjects | yes | yes | yes | Didar's Software Engineering coursework | Author-provided material |
+| Booking and portfolio cards | yes | yes | yes | Didar's coursework and this site | Author's own work |
+| Library and morning digest cards | yes | yes | yes | Didar's project descriptions | Author-provided content |
+| Interests and goals | yes | yes | yes | Didar's supplied biography | Author-provided content |
+| Contact and privacy | yes | yes | yes | Didar's public GitHub handle and site behaviour | Author-provided URL and project copy |
+| Favicon and CSS monogram | n/a | n/a | n/a | Author's supplied draft favicon and CSS initials | Author supplied the draft for adaptation. No external licence was recorded. |
 
 ### 3.2 Personal details
 
-**Decision:** `public`, `private` (behind real authentication) or `omitted`. At least one `omitted`.
-
 | Detail | Decision | Why |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
+| Display name | public | Identifies the portfolio author. |
+| University and coursework | public | Explains the context of the work. |
+| Selected project descriptions | public | Shows skills and project status without exposing private data. |
+| GitHub handle | public | Provides a public way to reach the author. |
+| Interests and goals supplied for the portfolio | public | Adds context to the profile. |
+| Student ID | omitted | Excluded from the site and public PR. Retained in the local declaration. |
+| Email, private phone, address and grades | omitted | The visitor does not need these details to read the portfolio or reach the GitHub profile. |
+| Telegram messages and login tokens | omitted | Their contents and credentials are outside the scope of the portfolio. |
 
 ### 3.3 Privacy and ethical risks
 
-| Risk | What could go wrong on my site | What I did about it |
+| Risk | What could go wrong on the site | Mitigation |
 | --- | --- | --- |
-| Oversharing | | |
-| Copyright | | |
-| False claims | | |
-| Bias in generated text | | |
-| Account security | | |
+| Oversharing | Contact details or IDs could be harvested from public files. | Use the public GitHub profile and exclude identifiers and private contact data from the bundle. |
+| Copyright | Copied images or text might be published without permission. | Use author-supplied material, system fonts and local CSS artwork. Record the favicon's provenance. |
+| False claims | A template card could assign someone else's work to Didar or overstate progress. | Use confirmed coursework and distinguish completed work from planned features. |
+| Bias in generated text | Generated copy could assume a specialism, interests, or accomplishments. | Use the author's notes and keep descriptions equivalent across locales. |
+| Account security | Hosting or project credentials could appear in a source file or screenshot. | Keep them outside the deployable bundle and exclude the hosting settings screenshot from Git. |
 
 ### 3.4 Contact method
 
@@ -208,23 +202,18 @@ The contact section links to the public GitHub profile and exposes no phone numb
 
 ### 4.4 Design decisions
 
-At least two.
-
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | One HTML document and one locale dictionary | A separate HTML page per language | Shared layout reduces duplication. JavaScript handles localized text and missing keys. |
+| 2 | Public GitHub link as the contact method | A contact form with a server handler | The site collects no messages or personal details. Contact depends on the options available from the GitHub profile. |
+| 3 | Static project cards with default Russian text | Cards rendered entirely by JavaScript | The cards remain readable when keys are missing. The default Russian copy must stay synchronized with the dictionary. |
 
 ### 4.5 Reused components
 
-A template, a CSS framework, an icon set, a font, a library. Write `none` in the first cell if there
-is none.
-
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
-
----
+| Author's supplied HTML, CSS, JavaScript and favicon draft | Adapted for the released portfolio | Supplied by the author for adaptation. No public licence was provided for the draft. |
+| System fonts | Browser and operating system font stack | No font files are distributed with the site. |
 
 ## 5. Task 4 — vibe-coded implementation
 
@@ -232,10 +221,10 @@ is none.
 
 **First usable output, committed unchanged:** Unverified. In the supplied draft log, `2f431c9` is the first HTML commit and `d609949` follows the responsive, language and mobile navigation work. The first working adaptation in the submission branch is `702eea2`.
 
-The exact initial prompt:
+Earliest available prompt for the adaptation (Gemini transcript, Exchange 1):
 
 ```text
-(paste here)
+Hi. I have a basic HTML portfolio template, but it contains placeholder examples of someone else's work. I need to adapt it to my real projects: the Library web application (where GitHub OAuth login is already working) and a morning digest bot (currently it only collects messages over 24 hours, while analysis and the interface are still planned). I also need to make the site trilingual (kk, ru, en) in a single file and remove the contact form—I will only leave a GitHub link so I don't expose my email or phone number. Can you help me rewrite the structure and copy?
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -275,7 +264,7 @@ The site has no form. Browser checks cover the supported-language whitelist and 
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
+| How I reviewed the translations (and which tools assisted) | Codex checked dictionary key parity and rendered output in Chrome and Edge. The three public versions were checked for titles and project headings. Personal language review remains unconfirmed. |
 | How the switch keeps the visitor on the same page | The controller updates text and uses history.replaceState on the language parameter while retaining the fragment. |
 | `lang` attribute per language | The page sets document.documentElement.lang to kk, ru or en when applying translations. |
 | UTF-8 and Kazakh letters checked on the deployed site | Verified Kazakh project titles and Cyrillic rendering on HTTPS. The three language screenshots are in evidence/. |
@@ -286,16 +275,14 @@ The site has no form. Browser checks cover the supported-language whitelist and 
 
 ### 7.1 Traceability
 
-Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
-
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, FR-08 | T-01, T-02 | PASS |
+| AC-02 | FR-03, FR-04 | T-03, T-04 | PASS |
+| AC-03 | FR-05 | T-05, T-11 | PASS |
+| AC-04 | FR-02, NFR-02 | T-06, T-07 | PASS |
+| AC-05 | FR-07, NFR-03, NFR-04 | T-08, T-09 | PASS |
+| AC-06 | FR-06, NFR-04, NFR-06 | T-12, T-14 | PASS |
 
 ### 7.2 Executed tests
 
@@ -350,37 +337,44 @@ With at least one other person. Their role, not their name.
 
 ### 8.1 Context engineering
 
-What the assistant received, instead of a vague prompt.
-
-| Context | How I gave it |
+| Context | How it was supplied |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | The Gemini transcript describes the three languages, URL and anchor behaviour, privacy goals and confirmed project status. |
+| Repository map | The draft supplied site/, documentation, design and deployment examples. The submission separates site/, design/, evidence/ and tests/. |
+| Constraints | Keep the site static, preserve section context, use the public GitHub profile and omit private contact data. |
+| Relevant files | The adaptation and follow-up verification used site/index.html, site/js/i18n.js, site/js/translations.js, site/js/nav.js and site/css/style.css. |
 
 ### 8.2 The agentic review
 
-The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
-security, accessibility and maintainability.
+Follow-up Codex review brief used against the released source and recorded browser runs:
 
 ```text
-(paste here)
+Review the released portfolio against the acceptance requirements for locale state, projects and contact. Inspect security in the locale input and external link, accessibility in keyboard navigation and reduced motion, and maintainability in the shared dictionary and default card copy. Cite the relevant source files and observed tests.
+```
+
+The review confirmed that the locale is allowlisted, translated strings are inserted as text, and the external link has both rel protections. The CSS includes a reduced-motion rule and the browser runs verified the skip link and Escape behavior. Project defaults exist in both the HTML and the locale dictionary; they must be kept in sync. The table below records the technical decisions.
+
+Original Gemini review prompt, reproduced from Exchange 6:
+
+```text
+Please review my final portfolio setup against these acceptance criteria before I submit:
+- User scenario 1: Visitor switches between KZ, RU, and EN from #projects without losing scroll/anchor position, and tab title + html lang update.
+- User scenario 2: Visitor inspects real project status (Library OAuth live vs. Morning Digest in progress) and navigates to GitHub via Contact without exposing personal email/phone.
+- Privacy & Accessibility: No tracking scripts, only localStorage for language, mobile menu closes on Escape, and no horizontal scroll.
+Check my translation consistency across kk, ru, and en and point out any remaining edge cases.
 ```
 
 ### 8.3 Suggestions and decisions
 
-At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `rejected`.
+The decisions below record the technical disposition of the supplied suggestions against the released code. The student attestation is separate.
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-
----
+| 1 | Use a shared dictionary for all three languages. | accepted | One set of HTML sections can use all three locale dictionaries. | site/js/translations.js, T-12 |
+| 2 | Preserve the fragment when writing the language to the URL. | accepted | Visitors can switch languages while they are reading a section. | site/js/i18n.js, T-04 |
+| 3 | Localize privacy text and footer copy. | accepted | Both elements belong to the same language experience as the visible navigation. | site/js/translations.js, T-12 |
+| 4 | Expand the Subjects card using an adaptive grid. | corrected | A separate adaptive rule is unnecessary for the current one-card section. The CSS removes that section from the two-column rule. | site/css/style.css, c22beff, T-06 |
+| 5 | Recover the project cards by changing a renderProjects() lookup. | rejected | That function is absent from the shipped implementation. Existing static cards instead received default text and versioned assets. | site/index.html and site/js/i18n.js, c22beff, T-14 |
 
 ## 9. Task 8 — deployment and launch
 
@@ -411,16 +405,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L1 | section 1 needs: vibe-coding platform |
-| L2 | section 2.1: target audience, user goals, scope, constraints, risks, exclusions; 2.2: 0 FR, 8 needed; 2.2: 0 NFR, 6 needed |
-| L3 | section 2.3: 0 stories, 6 needed |
-| L4 | section 2.4: 3+ items with must / should / could and an iteration number, 2+ iterations (found 0 items, 0 iterations); 2.5: the date, the commit hash and what changed for CP1 |
-| L5 | section 3.1: 5+ items, each with its source and owner and its licence or permission (found 0); 3.2: 5+ details as public / private / omitted, at least one omitted (found 0); 3.3: oversharing, copyright, false claims, bias, account security |
-| L6 | section 4.4: 2+ decisions with the alternative and the trade-off (found 0); 4.5: each reused component with its licence, or none |
-| L7 | section 5.1: the commit hash of the first output; 5.1: the exact initial prompt (30+ words) |
-| L8 | section 6.1: no element of kind validation; 6.2: how i reviewed |
-| L9 | section 7.1: no acceptance criteria in 2.3 to trace |
-| L13 | section 8.1: requirements, repository map, constraints, relevant files; 8.2: the review prompt (15+ words); 8.3: 3 accepted, 1 corrected, 1 rejected with reasons and evidence (found 0 / 0 / 0) |
+| L1 | The Gemini and Codex plan names were not recorded. InfinityFree hosting is on the free plan. |
+| L4 | The first requirements checkpoint and its date are unverified. The retrospective baseline and backlog are recorded in section 2. |
+| L7 | The earliest supplied adaptation prompt is quoted. The first untouched usable output is not verified by the draft log. |
+| L8 | The site contains no form or localized validation message. Invalid locale codes fall back to Russian without a notice. |
 
 ---
 

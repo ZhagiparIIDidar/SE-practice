@@ -6,42 +6,22 @@ including anything an AI tool produced. Every claim on your website is yours.
 
 | Tool / platform | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | first version (Task 4) | |
-| | | agentic review (Task 7) | |
-| | | translations (Task 5), if any | |
-| | | | |
+| Google Gemini | Exact version and plan unavailable | Supplied planning, implementation, testing, debugging, refactoring and review transcript | Advice relates to HTML, CSS and locale handling. The exact original file changes were not verified. |
+| Codex | Exact model and plan not displayed | Adaptation, translations, technical review, browser checks, deployment and documentation | site/, design/, evidence/, report.md, ai-evidence.md, submission.yml and this disclosure |
 
-**I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
+## Verification and author attestation
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes / no
+| Declaration | Recorded status |
+| --- | --- |
+| Free plans and tokens only | InfinityFree is on the free plan. Assistant plan history is unconfirmed. |
+| Personal claims checked by the author | The author supplied the biographical details and described checking project claims in the reflection. Final confirmation is pending. |
+| No private data published | The deployable bundle and PR exclude the student ID, private contact data and the hosting settings screenshot. |
+| Permission for third-party personal content | The site includes no third-party personal photographs or profiles. |
+| Translations reviewed | Locale keys and rendered output were checked in browsers. The author still needs to confirm personal review of every translation. |
+| Review verified | Technical dispositions were checked against the released files and tests. The author's personal review remains to be confirmed. |
+| Authorship | Codex drafted the completed report sections from project evidence at the author's request. The reflection and Gemini transcript evaluations were supplied by the author. |
+| Verbatim exchanges and observed tests | The six exchanges are reproduced from the supplied material. Original timestamps and the exact Gemini version remain unverified. Observed results and reported observations are identified in the report. |
+| Credentials | No credentials are included in the release or public PR. A local hosting settings screenshot in sandbox is excluded from both. |
+| Anything accepted without fully understanding it | Requires the author's assessment. |
 
-**No student ID, home address, phone number, grades or documents are published:** yes / no
-
-**I have permission for every photo or detail about another person on the site:** yes / no
-
-**I reviewed every translation myself; automated translation only assisted:** yes / no
-
-**Every important finding of the agentic review was verified by me before I acted on it:** yes / no
-
-**The requirements, the privacy decisions, the design decisions, the test verdicts, the review
-decisions and the reflection are my own judgement, written by me:** yes / no
-
-**Every prompt and response in ai-evidence.md is pasted unedited, and every test result in report.md
-was observed:** yes / no
-
-**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes / no
-
-**Anything I accepted from the AI without fully understanding it:**
-<!-- Name the file and the part. You will be asked to explain your code at the defence. -->
-
-Signed: <your name>
-Date:
-
-## Adaptation recorded 2026-12-09
-
-Codex assisted with adapting the supplied draft, editing the site and diagrams,
-translating student-provided content, and running local browser checks. The
-original draft and its AI records were supplied as background. This project's
-original model, first output and transcript dates still require
-verification by the author. The student attestation fields above are pending.
-
+Signature and date: pending author attestation.
