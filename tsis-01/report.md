@@ -107,7 +107,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-09 | 2991daa | | Saved desktop and mobile wireframes, component diagram and language sequence diagram. |
 | CP3 Prototype | 2026-12-09 | 702eea2 | | Adapted the draft to Didar's portfolio and verified it locally. |
 | CP4 Quality | | | | |
-| CP5 Launch | | | | |
+| CP5 Launch | 2026-12-09 | c22beff | | Published the corrected candidate after the peer review and verified it over HTTPS. |
 
 ---
 
@@ -262,7 +262,7 @@ The site has no form. Browser checks cover the supported-language whitelist and 
 | How I reviewed the translations (and which tools assisted) | |
 | How the switch keeps the visitor on the same page | The controller updates text and uses history.replaceState on the language parameter while retaining the fragment. |
 | `lang` attribute per language | The page sets document.documentElement.lang to kk, ru or en when applying translations. |
-| UTF-8 and Kazakh letters checked on the deployed site | UTF-8 and translated labels checked locally. The updated release still needs hosting verification. |
+| UTF-8 and Kazakh letters checked on the deployed site | Verified Kazakh project titles and Cyrillic rendering on HTTPS. The three language screenshots are in evidence/. |
 
 ---
 
@@ -298,6 +298,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | T-11 | error handling | Load unsupported language after clearing saved preference | Fall back to Russian | ru became active | PASS | Chrome and Edge, local HTTP |
 | T-12 | browser compatibility | Compare locale dictionaries and rendered bindings in both engines | All keys present across languages and browsers | Same key sets and complete DOM bindings in both browsers | PASS | Chrome and Edge, local HTTP |
 | T-13 | deployed-site | Open the supplied InfinityFree URL over HTTPS and compare the page with the candidate | Updated portfolio is live | HTTPS loaded a previous version with example project cards | FAIL | InfinityFree, browser |
+| T-14 | deployed-site | Reopen the updated release on HTTPS in kk, ru and en | Four populated project cards in every language and consistent ZD initials | All project titles appeared in each locale and the ZD monogram rendered | PASS | InfinityFree, browser |
 
 ### 7.3 Automated checks
 
@@ -316,18 +317,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| Peer reviewer (friend) | Reviewed the English desktop screenshot, navigation labels, Subjects, Projects and Contact | Praised the readability and privacy note. Flagged blank project cards, conflicting hero initials and a lone subject card in a two-column grid. | Added default project copy and versioned assets, matched the hero initials to ZD and let the subject card fill its row. Verified the release after uploading. |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | Active for previous version | The public InfinityFree URL loaded over HTTPS. Candidate deployment pending. |
+| HTTPS | Active | The corrected release loaded over HTTPS and showed all four translated project cards. |
 | Input validation | Language allowlist | T-11 exercises the unsupported language fallback. The site has no form or server endpoint. |
 | Secret handling | Client bundle checked | W2 and W3 passed. No credentials or student identifier in the static bundle. |
 | Authentication (`none`, or the threat model) | none | The public portfolio serves static files. The separate Library project is described as coursework. |
 | Graceful failure | Language fallback and noscript notice | T-11 passes. Storage reads and writes handle browser exceptions. |
-| Backup of source files | Git worktree | The adapted website is saved in commit 702eea2. |
+| Backup of source files | Git worktree | The corrected candidate is saved in commit c22beff and tagged tsis-01-release. |
 
 ## 8. Task 7 — AI workflow and agentic review
 
@@ -372,21 +373,21 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://seddd.infinityfreeapp.com/ |
-| Final commit | Pending release. Candidate source is 702eea2. |
-| Release tag | Pending deployment |
-| Launch date | Pending deployment of updated site |
-| Hosting limitations | Static assets served by InfinityFree. The file manager requires sign-in. |
-| Known limitations | The supplied HTTPS address currently serves an earlier version. Contact uses the GitHub profile. |
+| Final commit | c22beff |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-09 |
+| Hosting limitations | Static assets on the free InfinityFree plan. Asset URLs were versioned when republishing so cached scripts would be refreshed. |
+| Known limitations | Contact uses the GitHub profile. The independent review was based on screenshots and did not cover a physical phone. |
 
 ### 9.2 Checks on the deployed site
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | Pending | Verify the updated release on the public URL. |
-| Every navigation path | Pending | Verify the new anchors. |
-| Every asset (images, fonts, styles) | Pending | Verify the uploaded CSS, scripts and favicon. |
-| Every form | N/A | The portfolio collects no input through forms. |
-| Mobile layout | Pending | Verify the new layout at phone width. |
+| Every language | PASS | All four project headings appeared in Kazakh, Russian and English. |
+| Every navigation path | PASS | All fragment links resolved to existing sections. The Projects deep link loaded over HTTPS. |
+| Every asset (images, fonts, styles) | PASS | Verified deployed assets over FTPS and checked rendered stylesheet, favicon and JavaScript output in the browser. |
+| Every form | PASS | Confirmed the expected zero forms. The Contact section links to the public GitHub profile. |
+| Mobile layout | PASS | Live narrow viewport used the collapsed navigation without horizontal overflow. Phone widths down to 320 px were verified locally. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -394,21 +395,17 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| E1 | no real screenshot evidence/launch-desktop or launch-mobile.png |
-| E2 | evidence/lang-<code>.png for three languages (found none) |
 | A1 | 0 complete exchanges, 6 needed (phase, tool, date, context, a prompt of 10+ words, the response of 30+ words, an evaluation of 20+ words); no complete exchange for: planning, implementation, testing, debugging, refactoring, review; incomplete: exchange 1, 2, 3 |
 | L1 | section 1 needs: vibe-coding platform |
 | L2 | section 2.1: target audience, user goals, scope, constraints, risks, exclusions; 2.2: 0 FR, 8 needed; 2.2: 0 NFR, 6 needed |
 | L3 | section 2.3: 0 stories, 6 needed |
-| L4 | section 2.4: 3+ items with must / should / could and an iteration number, 2+ iterations (found 0 items, 0 iterations); 2.5: the date, the commit hash and what changed for CP1, CP4, CP5 |
+| L4 | section 2.4: 3+ items with must / should / could and an iteration number, 2+ iterations (found 0 items, 0 iterations); 2.5: the date, the commit hash and what changed for CP1, CP4 |
 | L5 | section 3.1: 5+ items, each with its source and owner and its licence or permission (found 0); 3.2: 5+ details as public / private / omitted, at least one omitted (found 0); 3.3: oversharing, copyright, false claims, bias, account security |
 | L6 | section 4.4: 2+ decisions with the alternative and the trade-off (found 0); 4.5: each reused component with its licence, or none |
 | L7 | section 5.1: the commit hash of the first output; 5.1: the exact initial prompt (30+ words) |
 | L8 | section 6.1: no element of kind validation; 6.2: how i reviewed |
 | L9 | section 7.1: no acceptance criteria in 2.3 to trace |
-| L11 | section 7.4: a test with another person: what they tried, found, and what you corrected |
 | L13 | section 8.1: requirements, repository map, constraints, relevant files; 8.2: the review prompt (15+ words); 8.3: 3 accepted, 1 corrected, 1 rejected with reasons and evidence (found 0 / 0 / 0) |
-| L14 | section 9.2: PASS or FAIL for every language, every navigation, every asset, every form, mobile |
 
 ---
 
