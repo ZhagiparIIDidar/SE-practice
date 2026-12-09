@@ -225,12 +225,16 @@ Copy each comment as written. **Changed:** what you changed in reply, or `no` an
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
+| 1 | In `week-13/app/project/src/contract.test.ts`, the C3 test (121 minutes) checks the reason code `too_long` and the numbers 120 and 121, but would still pass if the instruction "Choose 120 minutes or less" disappeared from the message. | `TODO(HUMAN)` | Added `expect(res.message).toContain("Choose 120 minutes or less");` in C3 (`week-13/app/project/src/contract.test.ts`, commit `d3b0a9f`, `#19`); `npx vitest run`: `66 passed (66)` |
 | 2 | | | |
+
+> **TODO(HUMAN):** Fill in your reply in **My answer** for comment #1, add any second comment from `Yerassy11` in row #2 (with your reply and whether anything changed), select the reviewer's final **Decision** below (`approve` / `request changes` / `reject`), paste their 1-sentence justification, and save `week-13/evidence/pr-review.png`.
 
 **Decision:** approve / request changes / reject
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
+
+> **TODO(HUMAN):** Paste `Yerassy11`'s final review justification here.
 
 ### 7.2 The review I gave
 
