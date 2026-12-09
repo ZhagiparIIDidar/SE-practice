@@ -1,8 +1,10 @@
 # SIS #06 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Жағыпар Дидар Қанатұлы
+**Group:** CSCI-2208
+**Date:** 2026-12-09
+
+> **TODO(HUMAN):** Verify your Name, Group, and Date above match your university register and submission date.
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,14 +15,16 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Application (name, and what it does in one line) | |
-| The feature (one line) | |
-| Starting version (`new`, or the commit hash of the unchanged starting version) | |
-| Code-based stack (language, framework) | |
-| Low-code platform and plan | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Environment (OS, browser, editor, runtime versions) | |
+| Application (name, and what it does in one line) | ClubSeat — reserves 1–4 seats per requester for a 10-seat student club workshop |
+| The feature (one line) | Validate and record a 1–4 seat reservation against remaining capacity and duplicate confirmed requesters |
+| Starting version (`new`, or the commit hash of the unchanged starting version) | new |
+| Code-based stack (language, framework) | Python 3.13.0 (standard library only) |
+| Low-code platform and plan | Google Sheets (free Google account) |
+| Assistant (tool) | Antigravity |
+| Exact model (with its version, or `not displayed`) | Gemini 4 Hydrogen (High) |
+| Environment (OS, browser, editor, runtime versions) | Microsoft Windows NT 10.0.26300.0, Python 3.13.0, Git 2.47.1.windows.2 |
+
+> **TODO(HUMAN):** Add your browser name/version (used for Google Sheets) and code editor name/version to the Environment row above.
 
 ---
 
@@ -31,6 +35,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 <!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
      and what is out of scope. Write below this line -->
 
+ClubSeat is a lightweight reservation tool used by a student club coordinator to allocate seats for a single upcoming campus workshop that has a fixed room limit of 10 seats. It solves the problem of manual chat sign-ups causing overbooking, duplicate bookings by the same member, or unclear feedback when a request cannot be accepted.
+
+The single feature in scope validates and records a seat reservation request given a requester name and a requested seat count from 1 to 4. When valid and within remaining capacity, it confirms the reservation, outputs a confirmation message, and subtracts the booked seats from the remaining seat count. When invalid or rejected, it explains why and leaves the remaining seat count unchanged.
+
+In scope: trimming requester names, enforcing the 1 to 4 whole-seat limit, blocking case-insensitive duplicate confirmed bookings for the same requester, checking remaining capacity, and reporting deterministic status and error messages. Out of scope: multi-event scheduling, seat cancellation or editing, waitlists, authentication, payments, email notifications, and external databases.
+
 ### 2.2 Acceptance criteria
 
 Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
@@ -38,27 +48,30 @@ and one `failure`.
 
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | Submitting requester `Amina` and `2` seats when `10` seats remain displays `CONFIRMED`, `CONFIRMED: Reserved 2 seat(s) for Amina`, and `remaining = 8`. | normal | Enter `Amina` and `2` on a fresh 10-seat ledger and inspect status, message, and remaining count. |
+| AC2 | Submitting boundary seat counts `1` and `4` for distinct requesters when at least `4` seats remain returns `CONFIRMED` and reduces `remaining` by `1` and `4`. | normal | Submit `1` then `4` seats for two new names and verify `remaining` decreases accurately. |
+| AC3 | Submitting `0`, `5`, `2.5`, non-numeric text for seats, or a blank requester name displays `INVALID` with the specific error message and leaves `remaining` unchanged. | invalid input | Test `0`, `5`, `2.5`, and blank name; confirm `INVALID` message and unchanged `remaining`. |
+| AC4 | Submitting a second request for a requester who already has a `CONFIRMED` booking (case-insensitive) displays `REJECTED: Duplicate reservation for requester` and leaves `remaining` unchanged. | failure | Submit `amina` after `Amina` is `CONFIRMED` and verify `REJECTED` message and unchanged `remaining`. |
+| AC5 | Requesting more seats than currently remain (e.g., `4` seats when `3` remain) displays `REJECTED: Not enough seats remaining` and leaves `remaining` unchanged. | failure | Fill 7 of 10 seats, then request `4` seats and confirm `REJECTED` and `remaining = 3`. |
+
+> **TODO(HUMAN):** Review and rewrite AC1–AC5 in your own words if needed, because `sis-06/README.md` requires the acceptance criteria to reflect your own judgement.
 
 ### 2.3 Feature contract
 
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | `requester` (string, trimmed, 1–40 characters, non-empty); `seats` (whole integer, `1–4` inclusive); `capacity` (integer event limit fixed at `10`; `remaining` starts at `10`) |
+| Outputs | `status` (`CONFIRMED`, `INVALID`, or `REJECTED`), `message` (deterministic feedback string), `remaining` (integer `0–10` after evaluating the request) |
+| Rules | 1) Trim `requester`; if empty or >40 chars, return `INVALID` (remaining unchanged). 2) `seats` must be a whole integer in `1..4` (reject booleans, decimals, strings, `0`, `<0`, `>4`) as `INVALID`. 3) If `requester` (case-insensitive) already has a `CONFIRMED` row, return `REJECTED` (duplicate). 4) If `seats > remaining`, return `REJECTED` (insufficient capacity). 5) Otherwise return `CONFIRMED` and set `remaining = remaining - seats`. |
+| Error feedback | Blank requester: `INVALID: Requester name is required`; >40 chars: `INVALID: Requester name must be 40 characters or fewer`; invalid seats: `INVALID: Choose 1 to 4 whole seats`; duplicate confirmed requester: `REJECTED: Duplicate reservation for requester`; insufficient capacity: `REJECTED: Not enough seats remaining` |
 
 Example data, at least three rows:
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | `requester="Amina", seats=2` (remaining before: `10`) | `CONFIRMED \| CONFIRMED: Reserved 2 seat(s) for Amina \| remaining=8` |
+| 2 | `requester="Erbol", seats=0` (remaining before: `8`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=8` |
+| 3 | `requester="Dana", seats=4` (remaining before: `2`) | `REJECTED \| REJECTED: Not enough seats remaining \| remaining=2` |
 
 ---
 
@@ -143,14 +156,16 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | `requester="Amina", seats=2` (start `remaining=10`) | `CONFIRMED \| CONFIRMED: Reserved 2 seat(s) for Amina \| remaining=8` | | | | |
+| T2 | boundary | `requester="Timur", seats=1` (min valid seats; `remaining=8`) | `CONFIRMED \| CONFIRMED: Reserved 1 seat(s) for Timur \| remaining=7` | | | | |
+| T3 | boundary | `requester="Dana", seats=4` (max valid seats; `remaining=7`) | `CONFIRMED \| CONFIRMED: Reserved 4 seat(s) for Dana \| remaining=3` | | | | |
+| T4 | boundary | `requester="Erbol", seats=0` (one below min; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
+| T5 | boundary | `requester="Miras", seats=5` (one above max; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
+| T6 | invalid | `requester="Sara", seats=2.5` (non-integer; `remaining=3`) | `INVALID \| INVALID: Choose 1 to 4 whole seats \| remaining=3` | | | | |
+| T7 | invalid | `requester="   ", seats=2` (blank after trim; `remaining=3`) | `INVALID \| INVALID: Requester name is required \| remaining=3` | | | | |
+| T8 | repeated | `requester="amina", seats=2` (duplicate of T1, case-insensitive; `remaining=3`) | `REJECTED \| REJECTED: Duplicate reservation for requester \| remaining=3` | | | | |
+| T9 | error | `requester="Nurlan", seats=4` (exceeds `remaining=3`) | `REJECTED \| REJECTED: Not enough seats remaining \| remaining=3` | | | | |
+| T10 | boundary | `requester="Nurlan", seats=3` (exact remaining capacity; `remaining=3`) | `CONFIRMED \| CONFIRMED: Reserved 3 seat(s) for Nurlan \| remaining=0` | | | | |
 
 ---
 
