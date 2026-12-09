@@ -1,0 +1,12 @@
+﻿@startuml
+component "Semantic page" as Page
+component "Layout stylesheet" as CSS
+component "Language controller" as Controller
+component "Locale dictionary" as Locales
+component "GitHub profile" as Profile
+Page --> CSS : presentation
+Page --> Controller : language events
+Controller --> Locales : reads labels
+Controller --> Page : updates text and metadata
+Page --> Profile : external link
+@enduml
