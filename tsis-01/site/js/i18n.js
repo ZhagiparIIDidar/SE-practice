@@ -5,6 +5,7 @@
   var DEFAULT_LANG = "ru";
   var STORAGE_KEY = "portfolio_lang";
   var currentLang = DEFAULT_LANG;
+  var languageNotice = document.getElementById("language-notice");
 
   function isSupported(lang) {
     return typeof lang === "string" && SUPPORTED_LANGS.indexOf(lang) !== -1;
@@ -19,7 +20,7 @@
   function getUrlLang() {
     try {
       var params = new URLSearchParams(window.location.search);
-      return normalizeLang(params.get("lang"));
+      return params.get("lang");
     } catch (err) {
       return null;
     }
@@ -147,10 +148,6 @@
     );
   }
 
-  function resolveInitialLang() {
-    return getUrlLang() || getStoredLang() || DEFAULT_LANG;
-  }
-
   function bindLanguageButtons() {
     var switcher = document.querySelector(".lang-switcher");
     if (!switcher) return;
@@ -160,7 +157,12 @@
       if (!button) return;
 
       var targetLang = button.getAttribute("data-lang");
-      if (!isSupported(targetLang) || targetLang === currentLang) return;
+      var hasNotice = languageNotice && !languageNotice.hidden;
+      if (!isSupported(targetLang) || (targetLang === currentLang && !hasNotice)) return;
+
+      if (languageNotice) {
+        languageNotice.hidden = true;
+      }
 
       setLang(targetLang, { persist: true, syncUrl: true });
     });
@@ -176,7 +178,12 @@
     setLang: setLang
   };
 
-  var initialLang = resolveInitialLang();
+  var requestedLang = getUrlLang();
+  var supportedUrlLang = normalizeLang(requestedLang);
+  var initialLang = supportedUrlLang || getStoredLang() || DEFAULT_LANG;
   setLang(initialLang, { persist: false, syncUrl: false });
+  if (languageNotice && requestedLang !== null && !supportedUrlLang) {
+    languageNotice.hidden = false;
+  }
   bindLanguageButtons();
 })();

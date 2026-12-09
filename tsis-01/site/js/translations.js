@@ -121,6 +121,9 @@ window.TRANSLATIONS = {
           "description": "Vue 3, маршрутизация, күйді басқару және асинхронды JavaScript арқылы серверлік және клиенттік бөліктерді байланыстыруды үйренемін."
         }
       }
+    },
+    "validation": {
+      "unsupportedLanguage": "Сілтемедегі тілге қолдау көрсетілмейді. Тілді мәзірден таңдаңыз."
     }
   },
   "ru": {
@@ -245,6 +248,9 @@ window.TRANSLATIONS = {
           "description": "Изучаю Vue 3, маршрутизацию, управление состоянием и асинхронный JavaScript, чтобы связывать интерфейс с бэкендом."
         }
       }
+    },
+    "validation": {
+      "unsupportedLanguage": "Язык в ссылке не поддерживается. Выберите язык в меню."
     }
   },
   "en": {
@@ -369,6 +375,9 @@ window.TRANSLATIONS = {
           "description": "I am learning Vue 3, routing, state management, and asynchronous JavaScript to connect user interfaces with backend services."
         }
       }
+    },
+    "validation": {
+      "unsupportedLanguage": "The language in this link is unsupported. Choose a language from the menu."
     }
   }
 };
