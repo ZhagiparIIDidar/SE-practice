@@ -97,11 +97,11 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | Unverified | Unverified | | No standalone requirements checkpoint appears in the supplied history. The baseline below was reconstructed from the transcript and shipped behaviour. |
+| CP1 Requirements | 2026-12-09 | 1e15df6 | | Recorded the reconstructed baseline as the first commit in the new se-endka repository. This is a retrospective checkpoint. The original pre-implementation CP1 date and hash are unavailable. |
 | CP2 Design | 2026-12-09 | 2991daa | | Saved desktop and mobile wireframes, component diagram and language sequence diagram. |
 | CP3 Prototype | 2026-12-09 | 702eea2 | | Adapted the draft to Didar's portfolio and verified it locally. |
 | CP4 Quality | 2026-12-09 | 0ab7ff7 | | Recorded local Chrome and Edge results and the draft submission status. |
-| CP5 Launch | 2026-12-09 | c22beff | | Published the corrected candidate after the peer review and verified it over HTTPS. |
+| CP5 Launch | 2026-12-09 | 51aa4fc | | Updated the public release with localized input validation and verified it over HTTPS. The preceding deployable version was c22beff in the submission repository. |
 
 **Draft repository history**
 
@@ -219,7 +219,7 @@ The contact section links to the public GitHub profile and exposes no phone numb
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** Unverified. In the supplied draft log, `2f431c9` is the first HTML commit and `d609949` follows the responsive, language and mobile navigation work. The first working adaptation in the submission branch is `702eea2`.
+**First usable output, committed unchanged:** Unverified. In the supplied draft log, `2f431c9` is the first HTML commit and `d609949` follows the responsive, language and mobile navigation work. The first working adaptation in the submission branch is `702eea2`. The first archived runnable release in the new repository is `62c77ce`. Neither snapshot establishes the first untouched AI output.
 
 Earliest available prompt for the adaptation (Gemini transcript, Exchange 1):
 
@@ -257,8 +257,9 @@ looked.
 | Main project link | button | Жобаларды көру | Смотреть проекты | View projects |
 | Document title | metadata | Жағыпар Дидар — Жеке портфолио | Жагипар Дидар — Персональное портфолио | Zhagypar Didar — Personal Portfolio |
 | Technical project | content | Таңғы дайджест | Утренний дайджест | Morning digest |
+| Unsupported language URL | validation | Сілтемедегі тілге қолдау көрсетілмейді. Тілді мәзірден таңдаңыз. | Язык в ссылке не поддерживается. Выберите язык в меню. | The language in this link is unsupported. Choose a language from the menu. |
 
-The site has no form. Browser checks cover the supported-language whitelist and fallback for an invalid language value.
+The site has no contact form. Locale input is validated against the supported values. An unsupported URL value displays guidance in the saved language or, without a saved choice, in Russian.
 
 ### 6.2 Review and encoding
 
@@ -302,6 +303,8 @@ The site has no form. Browser checks cover the supported-language whitelist and 
 | T-12 | browser compatibility | Compare locale dictionaries and rendered bindings in both engines | All keys present across languages and browsers | Same key sets and complete DOM bindings in both browsers | PASS | Chrome and Edge, local HTTP |
 | T-13 | deployed-site | Open the supplied InfinityFree URL over HTTPS and compare the page with the candidate | Updated portfolio is live | HTTPS loaded a previous version with example project cards | FAIL | InfinityFree, browser |
 | T-14 | deployed-site | Reopen the updated release on HTTPS in kk, ru and en | Four populated project cards in every language and consistent ZD initials | All project titles appeared in each locale and the ZD monogram rendered | PASS | InfinityFree, browser |
+| T-15 | error handling | Save each of kk, ru and en, then open an unsupported lang URL at Projects | A notice appears in the saved language | All three notices appeared in both browsers and the Projects fragment remained | PASS | Chrome and Edge, local HTTP |
+| T-16 | deployed-site | Open the same invalid locale URL for each saved language, then choose a valid language | The notice is localized, disappears after selection and preserves Projects | All three messages appeared and each corrected URL retained the Projects fragment | PASS | InfinityFree, browser |
 
 ### 7.3 Automated checks
 
@@ -327,11 +330,11 @@ With at least one other person. Their role, not their name.
 | Area | Status | Evidence |
 | --- | --- | --- |
 | HTTPS | Active | The corrected release loaded over HTTPS and showed all four translated project cards. |
-| Input validation | Language allowlist | T-11 exercises the unsupported language fallback. The site has no form or server endpoint. |
+| Input validation | Language allowlist and localized notice | T-11, T-15 and T-16 exercise the invalid language fallback, feedback and recovery. |
 | Secret handling | Client bundle checked | W2 and W3 passed. No credentials or student identifier in the static bundle. |
 | Authentication (`none`, or the threat model) | none | The public portfolio serves static files. The separate Library project is described as coursework. |
 | Graceful failure | Language fallback and noscript notice | T-11 passes. Storage reads and writes handle browser exceptions. |
-| Backup of source files | Git worktree | The corrected candidate is saved in commit c22beff and tagged tsis-01-release. |
+| Backup of source files | Git worktree | The validation update is saved in commit 51aa4fc and tagged tsis-01-release-v2 in the submission repository. The same site is tagged tsis-01-release in se-endka. |
 
 ## 8. Task 7 — AI workflow and agentic review
 
@@ -383,8 +386,8 @@ The decisions below record the technical disposition of the supplied suggestions
 | | |
 | --- | --- |
 | Public URL (https://…) | https://seddd.infinityfreeapp.com/ |
-| Final commit | c22beff |
-| Release tag | tsis-01-release |
+| Final commit | 51aa4fc |
+| Release tag | tsis-01-release-v2 |
 | Launch date | 2026-12-09 |
 | Hosting limitations | Static assets on the free InfinityFree plan. Asset URLs were versioned when republishing so cached scripts would be refreshed. |
 | Known limitations | Contact uses the GitHub profile. The independent review was based on screenshots and did not cover a physical phone. |
@@ -393,7 +396,7 @@ The decisions below record the technical disposition of the supplied suggestions
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | PASS | All four project headings appeared in Kazakh, Russian and English. |
+| Every language | PASS | All four project headings and the unsupported-language message were verified in Kazakh, Russian and English. |
 | Every navigation path | PASS | All fragment links resolved to existing sections. The Projects deep link loaded over HTTPS. |
 | Every asset (images, fonts, styles) | PASS | Verified deployed assets over FTPS and checked rendered stylesheet, favicon and JavaScript output in the browser. |
 | Every form | PASS | Confirmed the expected zero forms. The Contact section links to the public GitHub profile. |
@@ -405,9 +408,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L4 | The first requirements checkpoint and its date are unverified. The retrospective baseline and backlog are recorded in section 2. |
 | L7 | The earliest supplied adaptation prompt is quoted. The first untouched usable output is not verified by the draft log. |
-| L8 | The site contains no form or localized validation message. Invalid locale codes fall back to Russian without a notice. |
 
 ---
 
