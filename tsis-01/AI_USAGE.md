@@ -1,4 +1,4 @@
-﻿# AI Usage Disclosure — TSIS #01
+# AI Usage Disclosure — TSIS #01
 
 Required by the course academic policy (Generative AI use level **D — AI-integrated**).
 You are responsible for the accuracy, testing and integrity of everything you submit,
@@ -42,6 +42,6 @@ Date:
 Codex assisted with adapting the supplied draft, editing the site and diagrams,
 translating student-provided content, and running local browser checks. The
 original draft and its AI records were supplied as background. This project's
-original model, first output and historical verbatim exchanges still require
+original model, first output and transcript dates still require
 verification by the author. The student attestation fields above are pending.
 

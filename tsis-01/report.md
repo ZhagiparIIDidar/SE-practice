@@ -106,8 +106,24 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | | | | |
 | CP2 Design | 2026-12-09 | 2991daa | | Saved desktop and mobile wireframes, component diagram and language sequence diagram. |
 | CP3 Prototype | 2026-12-09 | 702eea2 | | Adapted the draft to Didar's portfolio and verified it locally. |
-| CP4 Quality | | | | |
+| CP4 Quality | 2026-12-09 | 0ab7ff7 | | Recorded local Chrome and Edge results and the draft submission status. |
 | CP5 Launch | 2026-12-09 | c22beff | | Published the corrected candidate after the peer review and verified it over HTTPS. |
+
+**Draft repository history**
+
+The author supplied this Git log for the personal draft in `sandbox/sample_proj`. The exported folder has no Git metadata, so the dates and file contents at those commits could not be verified from the export.
+
+| Draft commit | Recorded change |
+| --- | --- |
+| `2768d45` | Added repository guidance and the decision log. |
+| `b7a174f` | Added design notes, wireframes and UML diagrams. |
+| `2f431c9` | Added initial semantic HTML and local SVG assets. |
+| `09635a4` | Added responsive CSS. |
+| `65e7447` | Added the three translations and language switcher. |
+| `d609949` | Added the mobile menu and active-section tracking. |
+| `8551ec3` | Added QA tests, screenshots, drafts and AI evidence. |
+| `6cf3c65` | Added draft submission artifacts and an audit. |
+| `0bdefbd` | Filled commit and AI metadata in the draft report and PDF. |
 
 ---
 
@@ -214,7 +230,7 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** Unverified. In the supplied draft log, `2f431c9` is the first HTML commit and `d609949` follows the responsive, language and mobile navigation work. The first working adaptation in the submission branch is `702eea2`.
 
 The exact initial prompt:
 
@@ -395,11 +411,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| A1 | 0 complete exchanges, 6 needed (phase, tool, date, context, a prompt of 10+ words, the response of 30+ words, an evaluation of 20+ words); no complete exchange for: planning, implementation, testing, debugging, refactoring, review; incomplete: exchange 1, 2, 3 |
 | L1 | section 1 needs: vibe-coding platform |
 | L2 | section 2.1: target audience, user goals, scope, constraints, risks, exclusions; 2.2: 0 FR, 8 needed; 2.2: 0 NFR, 6 needed |
 | L3 | section 2.3: 0 stories, 6 needed |
-| L4 | section 2.4: 3+ items with must / should / could and an iteration number, 2+ iterations (found 0 items, 0 iterations); 2.5: the date, the commit hash and what changed for CP1, CP4 |
+| L4 | section 2.4: 3+ items with must / should / could and an iteration number, 2+ iterations (found 0 items, 0 iterations); 2.5: the date, the commit hash and what changed for CP1 |
 | L5 | section 3.1: 5+ items, each with its source and owner and its licence or permission (found 0); 3.2: 5+ details as public / private / omitted, at least one omitted (found 0); 3.3: oversharing, copyright, false claims, bias, account security |
 | L6 | section 4.4: 2+ decisions with the alternative and the trade-off (found 0); 4.5: each reused component with its licence, or none |
 | L7 | section 5.1: the commit hash of the first output; 5.1: the exact initial prompt (30+ words) |
